@@ -1357,20 +1357,17 @@ a.lec:hover .lec__title { text-decoration: underline; text-decoration-color: var
 .q-explain[hidden] { display: none; }
 .q-explain p + p { margin-top: 8px; }
 
-/* учебный режим: квадрат закрашен целиком — зелёный верно, жёлтый частично, красный неверно;
-   под цифрой маленький знак, чтобы состояние читалось не только цветом */
-.q-nav__btn.is-right { background: #2f7d4f; border-color: #2f7d4f; color: #fff; }
-.q-nav__btn.is-part { background: #e8b53a; border-color: #c9961f; color: var(--navy-deep); }
-.q-nav__btn.is-wrong { background: var(--signal-red); border-color: var(--signal-red); color: #fff; }
+/* учебный режим: квадрат закрашен целиком (бирюза — верно, янтарь — частично, коралл — неверно),
+   тёмная обводка цвета шапки, цифры чёрные и на том же уровне */
+.q-nav__btn.is-right,
+.q-nav__btn.is-part,
+.q-nav__btn.is-wrong { border: 2px solid var(--navy-deep); padding-top: 1px; color: var(--ink); }
+.q-nav__btn.is-right { background: #22b39a; }
+.q-nav__btn.is-part { background: #ffb020; }
+.q-nav__btn.is-wrong { background: #ff6b57; }
 .q-nav__btn.is-current.is-right,
 .q-nav__btn.is-current.is-part,
-.q-nav__btn.is-current.is-wrong { border-color: var(--navy-deep); }
-.q-nav__btn.is-right::after,
-.q-nav__btn.is-part::after,
-.q-nav__btn.is-wrong::after { display: block; font-size: 11px; line-height: 1; font-weight: 700; }
-.q-nav__btn.is-right::after { content: "✓"; }
-.q-nav__btn.is-part::after { content: "½"; }
-.q-nav__btn.is-wrong::after { content: "✕"; }
+.q-nav__btn.is-current.is-wrong { border-width: 3px; padding-top: 0; }
 
 .q-option input:disabled, .q-option input:disabled + span { cursor: default; }
 .exam--training .q-option:has(input:disabled):hover { background: none; }
