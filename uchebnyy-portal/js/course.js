@@ -437,7 +437,7 @@
 
     function trNavClass(tr, qs, i) {
         var q = qs[i], v = tr.checked[q.id] !== undefined ? verdictOf(tr.checked[q.id]) : null;
-        return 'q-nav__btn' + (v === 'right' ? ' is-answered' : '') + (v === 'part' ? ' is-partial' : '') + (v === 'wrong' ? ' is-wrong' : '') + (i === tr.current ? ' is-current' : '');
+        return 'q-nav__btn' + (v === 'right' ? ' is-right' : '') + (v === 'part' ? ' is-part' : '') + (v === 'wrong' ? ' is-wrong' : '') + (i === tr.current ? ' is-current' : '');
     }
 
     /* Раздел лекций, к которому относится раздел банка: тот же раздел, а у загруженного банка — по порядку разделов */
