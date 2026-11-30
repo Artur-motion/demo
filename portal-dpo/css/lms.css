@@ -1700,6 +1700,8 @@ html.is-guest .util-logout { display: none; }
 
     .settings-grid { grid-template-columns: minmax(0, 1fr); }
     .login-shell { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+    /* на телефоне «Демо-доступ» над формой входа: в демо его ищут первым (Артур 30.11) */
+    .login-shell .login-demo { order: -1; }
     .login.form-card, .consent.form-card { padding: 20px 16px; }
     .login h2, .consent h2 { margin-bottom: 12px; font-size: 20px; }
     .login__field { margin-bottom: 12px; }
