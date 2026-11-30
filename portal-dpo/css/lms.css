@@ -1,0 +1,2208 @@
+/* =====================================================================
+   Учебный портал: стили кабинета поверх css/site.css сайта.
+   Все цвета, шрифт и скругление — переменные сайта (--head, --accent, …).
+   ===================================================================== */
+
+/* В кабинете шапка не «въезжает» при загрузке, а кнопки не подпрыгивают */
+.site-header { animation: none; }
+.portal .btn:hover { transform: none; box-shadow: none; }
+.portal .btn { will-change: auto; }
+
+/* Подвал при загрузке остаётся ниже экрана: когда появляется содержимое, на экране ничего не сдвигается */
+.site-content { min-height: 100vh; }
+.site-content:focus { outline: none; }
+
+/* Запасной шрифт той же ширины, что Inter: пока Inter грузится, строки не переламываются иначе */
+@font-face {
+    font-family: 'Inter Fallback';
+    src: local('Arial');
+    size-adjust: 107.4%;
+    ascent-override: 90.2%;
+    descent-override: 22.48%;
+    line-gap-override: 0%;
+}
+
+:root {
+    --font-display: 'Inter', 'Inter Fallback', 'Segoe UI', Arial, sans-serif;
+    --font-body: 'Inter', 'Inter Fallback', 'Segoe UI', Arial, sans-serif;
+}
+
+button, a, label, select, input, summary { touch-action: manipulation; }
+
+.skip-link {
+    position: absolute;
+    left: 12px;
+    top: -60px;
+    z-index: 3000;
+    padding: 10px 16px;
+    background: var(--white);
+    border: 2px solid var(--head);
+    border-radius: var(--radius);
+    font-weight: 700;
+    color: var(--head);
+}
+
+.skip-link:focus { top: 8px; }
+
+.btn-danger { background: var(--alert); color: var(--white); }
+.btn-danger:hover { background: #8A2F27; }
+.btn-small--danger { color: var(--alert); border-color: rgba(163, 58, 47, 0.45); }
+.btn-small--danger:hover { border-color: var(--alert); background: var(--white); }
+
+:focus-visible { outline: 3px solid var(--head-2); outline-offset: 2px; }
+.utility-bar :focus-visible,
+.site-header :focus-visible,
+.site-footer :focus-visible,
+.page-hero :focus-visible { outline-color: var(--accent); }
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+/* ===================== Полоска «Смотреть как» ===================== */
+.view-as {
+    background: var(--bg-dim);
+    border-bottom: 1px solid var(--line);
+    color: var(--ink-soft);
+    font-size: 13px;
+}
+
+.view-as .container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 24px;
+    flex-wrap: wrap;
+    padding-top: 4px;
+    padding-bottom: 4px;
+}
+
+.view-as__roles,
+.view-as__tools {
+    display: flex;
+    align-items: center;
+    gap: 4px 16px;
+    flex-wrap: wrap;
+}
+
+.view-as__label { margin-right: 2px; }
+
+.view-as button,
+.view-as select {
+    font: inherit;
+    color: var(--ink);
+}
+
+.view-as__role {
+    min-height: 32px;
+    padding: 4px 2px;
+    background: none;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.view-as__role:hover { border-bottom-color: var(--line); }
+
+.view-as__role[aria-pressed="true"] {
+    color: var(--head);
+    border-bottom-color: var(--accent);
+}
+
+.view-as__student {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.view-as select {
+    min-height: 30px;
+    padding: 3px 8px;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+}
+
+.view-as__reset {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 32px;
+    padding: 4px 12px;
+    font: inherit;
+    font-weight: 600;
+    background: var(--white);
+    border: 1px solid var(--head);
+    border-radius: var(--radius);
+    color: var(--head);
+    cursor: pointer;
+}
+
+.view-as__reset:hover { background: var(--head); color: var(--white); }
+.view-as__reset-icon { width: 16px; height: 16px; fill: currentColor; flex: none; }
+
+.back-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: 0 0 10px; padding: 6px 14px; font-size: 15px; font-weight: 600; color: var(--white); background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.45); border-radius: var(--radius); }
+.back-link:hover { border-color: var(--accent); background: rgba(255,255,255,0.2); }
+.crumbs__home { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid rgba(255,255,255,0.45); border-radius: var(--radius); }
+.crumbs__home:hover { border-color: var(--accent); }
+.crumbs__icon { width: 16px; height: 16px; fill: currentColor; flex: none; }
+.btn-home { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.btn-home .crumbs__icon { width: 18px; height: 18px; }
+.course-next__jump { display: none; margin-top: 12px; }
+@media (max-width: 1000px) { .course-next__jump { display: block; } }
+
+/* ===================== Заголовок экрана (ниже, чем .page-hero сайта) ===================== */
+.page-hero--portal { padding: 26px 0 22px; }
+.page-hero--portal h1 { font-size: 28px; line-height: 1.25; }
+.page-hero--portal .container.is-wide { max-width: none; }
+
+.portal-user {
+    margin-top: 6px;
+    font-size: 15px;
+    color: rgba(255,255,255,0.8);
+}
+
+.crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    margin-top: 8px;
+    list-style: none;
+    font-size: 14px;
+    color: rgba(255,255,255,0.7);
+}
+
+.crumbs li + li::before {
+    content: "/";
+    margin-right: 8px;
+    color: rgba(255,255,255,0.4);
+}
+
+.crumbs a { color: rgba(255,255,255,0.9); border-bottom: 1px solid rgba(255,255,255,0.35); }
+.crumbs a:hover { color: var(--white); border-bottom-color: var(--accent); }
+
+.page-body--portal { padding: 32px 0 64px; }
+
+/* ===================== Мои курсы ===================== */
+.my-courses {
+    list-style: none;
+    display: grid;
+    gap: 16px;
+}
+
+.my-course {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 280px;
+    gap: 20px 32px;
+    align-items: center;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--accent);
+    border-radius: var(--radius);
+    padding: 22px 24px;
+}
+
+.my-course__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--head-2);
+}
+
+.my-course__title {
+    margin-top: 4px;
+    font-size: 17px;
+    line-height: 1.4;
+    color: var(--head);
+    max-width: 760px;
+}
+
+.facts {
+    margin-top: 14px;
+    display: grid;
+    gap: 6px;
+    font-size: 15px;
+}
+
+.facts > div {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    gap: 12px;
+}
+
+.facts dt { color: var(--ink-soft); }
+.facts dd { color: var(--ink); }
+.facts dd strong { color: var(--head); }
+
+.is-fail { color: var(--alert); }
+
+.my-course__action .btn {
+    display: block;
+    width: 100%;
+    text-align: center;
+}
+
+.exam-wait {
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+}
+
+.exam-wait__when {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--head);
+    line-height: 1.4;
+}
+
+.exam-wait__left {
+    margin-top: 2px;
+    font-size: 14px;
+    color: var(--ink-soft);
+}
+
+.text-link {
+    color: var(--head);
+    font-weight: 600;
+    border-bottom: 2px solid var(--accent);
+}
+
+.text-link:hover { color: var(--head-2); }
+
+/* ===================== Страница экзамена до начала попытки ===================== */
+.exam-intro {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 28px;
+    max-width: 820px;
+}
+
+.exam-intro h2 {
+    font-size: 20px;
+    line-height: 1.35;
+    color: var(--head);
+}
+
+.exam-intro .facts { margin-top: 18px; }
+.exam-intro .facts > div { grid-template-columns: 240px minmax(0, 1fr); }
+
+.exam-intro__actions {
+    margin-top: 22px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+}
+
+.exam-intro .exam-wait { margin-top: 22px; max-width: 420px; }
+
+.bank-note {
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+    font-size: 13px;
+    color: var(--ink-soft);
+}
+
+.block-title {
+    margin: 32px 0 12px;
+    font-size: 18px;
+    color: var(--head);
+}
+
+.attempts-table { max-width: 820px; }
+.attempts-table.data-table { table-layout: auto; }
+.attempts-table.data-table th { width: auto; }
+.attempts-table thead th { background: var(--bg); }
+.attempts-table tbody th { background: var(--white); font-weight: 600; }
+
+/* ===================== Экран экзамена: 4 блока ===================== */
+.exam {
+    display: grid;
+    grid-template-columns: 104px minmax(0, 1fr) 240px;
+    gap: 16px;
+    align-items: start;
+    padding: 20px 24px 56px;
+}
+
+/* Блок 1: плашка вопроса */
+.q-info {
+    background: var(--bg-dim);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 10px;
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--ink);
+}
+
+.q-info__no { font-size: 13px; }
+.q-info__no b { font-size: 19px; color: var(--head); }
+.q-info__state, .q-info__grade { margin-top: 6px; }
+
+.q-info__flag {
+    display: flex;
+    align-items: flex-start;
+    gap: 5px;
+    width: 100%;
+    margin-top: 8px;
+    padding: 4px 0;
+    background: none;
+    border: 0;
+    font: inherit;
+    color: var(--ink);
+    text-align: left;
+    cursor: pointer;
+}
+
+.q-info__flag svg {
+    width: 14px;
+    height: 14px;
+    margin-top: 2px;
+    flex-shrink: 0;
+    fill: none;
+    stroke: var(--ink-soft);
+    stroke-width: 2;
+}
+
+.q-info__flag[aria-pressed="true"] svg { fill: var(--alert); stroke: var(--alert); }
+.q-info__flag:hover { text-decoration: underline; }
+
+.q-info__report {
+    display: block;
+    width: 100%;
+    margin-top: 8px;
+    padding: 0;
+    background: none;
+    border: 0;
+    font: inherit;
+    color: var(--alert);
+    text-align: left;
+    cursor: pointer;
+}
+
+.q-info__report:hover { text-decoration: underline; }
+.q-info__report[disabled] { color: var(--ink-soft); cursor: default; text-decoration: none; }
+
+/* Блок 2: вопрос */
+.q-body {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 24px 28px 22px;
+    min-height: 300px;
+}
+
+.q-text:focus { outline: none; }
+
+.q-text {
+    font-size: 17px;
+    line-height: 1.5;
+    color: var(--ink);
+    max-width: 900px;
+}
+
+.q-prompt {
+    margin: 22px 0 6px;
+    font-size: 15px;
+    color: var(--ink-soft);
+}
+
+.q-options { list-style: none; max-width: 900px; }
+
+.q-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    min-height: 44px;
+    padding: 10px 12px;
+    margin: 0 -12px;
+    border-radius: var(--radius);
+    font-size: 16px;
+    line-height: 1.45;
+    cursor: pointer;
+    transition: background-color .12s ease;
+}
+
+.q-option:hover { background: var(--bg); }
+.q-option.is-chosen { background: var(--bg-dim); }
+
+.q-option input {
+    width: 18px;
+    height: 18px;
+    margin-top: 3px;
+    flex-shrink: 0;
+    accent-color: var(--head-2);
+    cursor: pointer;
+}
+
+.q-match { width: 100%; max-width: 900px; border-collapse: collapse; }
+.q-match th, .q-match td { padding: 8px 0; vertical-align: middle; text-align: left; }
+.q-match th { width: 190px; padding-right: 16px; font-size: 16px; font-weight: 600; color: var(--ink); }
+
+.q-match select {
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 10px;
+    font: inherit;
+    font-size: 15px;
+    color: var(--ink);
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+}
+
+.q-pager {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.q-pager .btn { padding: 10px 22px; }
+.q-pager__next { margin-left: auto; }
+
+/* Блоки 3 и 4: навигация и время */
+.exam-side {
+    display: grid;
+    gap: 12px;
+    position: sticky;
+    top: 104px;
+}
+
+/* С открытым калькулятором колонка выше окна, поэтому не прилипает, а прокручивается вместе со страницей */
+.exam-side.has-calc { position: static; }
+
+.exam-side .aside-card { padding: 16px; }
+.exam-side .aside-card h2 { font-size: 16px; margin-bottom: 12px; color: var(--head); }
+
+.q-nav {
+    display: grid;
+    grid-template-columns: repeat(5, 36px);
+    gap: 6px 5px;
+    list-style: none;
+}
+
+.q-nav__btn {
+    position: relative;
+    display: block;
+    width: 36px;
+    height: 40px;
+    padding: 2px 0 0;
+    background: var(--white);
+    border: 1px solid var(--ink-soft);
+    border-radius: var(--radius);
+    font: inherit;
+    font-size: 13px;
+    line-height: 1.3;
+    color: var(--ink);
+    text-align: center;
+    vertical-align: top;
+    cursor: pointer;
+}
+
+.q-nav__btn span { display: block; }
+.q-nav__btn:hover { border-color: var(--head); }
+
+/* «ответ сохранён» — закрашена нижняя часть квадрата (рамкой, чтобы работало и в контрастных схемах) */
+.q-nav__btn.is-answered { border-bottom: 14px solid var(--head-2); }
+.q-nav__btn.is-partial { border-bottom: 14px double var(--head-2); }
+.q-nav__btn.is-current { border-width: 3px; border-color: var(--head); padding-top: 0; }
+.q-nav__btn.is-current.is-answered,
+.q-nav__btn.is-current.is-partial { border-bottom-width: 14px; }
+
+.q-nav__btn .q-nav__flag {
+    display: none;
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    width: 12px;
+    height: 12px;
+}
+
+.q-nav__btn.is-flagged .q-nav__flag { display: block; }
+.q-nav__flag svg { width: 12px; height: 12px; fill: var(--alert); display: block; }
+
+.exam-finish {
+    display: inline-block;
+    margin-top: 14px;
+    padding: 4px 0;
+    background: none;
+    border: 0;
+    border-bottom: 2px solid var(--accent);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--head);
+    cursor: pointer;
+}
+
+.exam-finish:hover { color: var(--head-2); }
+
+.exam-timer { font-size: 14px; color: var(--ink); }
+.exam-timer b { font-size: 18px; font-variant-numeric: tabular-nums; color: var(--head); white-space: nowrap; }
+.exam-timer.is-low b { color: var(--alert); }
+
+.calc-toggle {
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 12px;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--head);
+    cursor: pointer;
+}
+
+.calc-toggle:hover { border-color: var(--accent); }
+
+.calc {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 10px;
+}
+
+.calc[hidden] { display: none; }
+
+.calc__screen {
+    width: 100%;
+    height: 40px;
+    padding: 0 10px;
+    margin-bottom: 8px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    font: inherit;
+    font-size: 18px;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    color: var(--ink);
+}
+
+.calc__keys {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+}
+
+.calc__keys button {
+    height: 38px;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    font: inherit;
+    font-size: 16px;
+    color: var(--ink);
+    cursor: pointer;
+}
+
+.calc__keys button:hover { border-color: var(--head-2); }
+.calc__keys button:active { background: var(--bg-dim); }
+.calc__keys .is-op { background: var(--bg); font-weight: 700; color: var(--head); }
+.calc__keys .is-wide { grid-column: span 2; }
+
+/* ===================== Результат попытки ===================== */
+.result { max-width: 820px; }
+
+.result-verdict {
+    margin-bottom: 18px;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--head);
+}
+
+.result-verdict.is-fail { color: var(--alert); }
+
+.result .data-table td { color: var(--ink); }
+.result .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.sections-table.data-table { table-layout: auto; }
+.sections-table.data-table th { width: auto; }
+.sections-table.data-table th.num, .sections-table.data-table td.num { width: 1%; padding-left: 28px; }
+.sections-table thead th { background: var(--bg); }
+.sections-table tbody th { background: var(--white); font-weight: 400; color: var(--ink); }
+.sections-table tfoot th { background: var(--white); }
+.sections-table tfoot th, .sections-table tfoot td { font-weight: 700; color: var(--head); border-top: 1px solid var(--line); border-bottom: none; }
+
+.result__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 24px; }
+
+/* ===================== Окна ===================== */
+.modal {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 12vh 16px 16px;
+    background: rgba(17, 24, 32, 0.35);
+    opacity: 0;
+    transition: opacity .2s ease-out;
+}
+
+.modal.is-open { opacity: 1; }
+.modal.is-closing { opacity: 0; transition-duration: .14s; transition-timing-function: ease-in; }
+
+.modal__dialog {
+    width: min(520px, 100%);
+    max-height: calc(100vh - 14vh);
+    overflow-y: auto;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: 0 24px 60px rgba(17, 24, 32, 0.45);
+    transform: translateY(8px);
+    transition: transform .2s cubic-bezier(.2, 0, 0, 1);
+}
+
+.modal.is-open .modal__dialog { transform: none; }
+
+.modal__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 12px 14px 22px;
+    border-bottom: 1px solid var(--line);
+}
+
+.modal__head h2 { font-size: 20px; color: var(--head); }
+
+.modal__close {
+    width: 44px;
+    height: 44px;
+    background: none;
+    border: 0;
+    border-radius: var(--radius);
+    font-size: 26px;
+    line-height: 1;
+    color: var(--ink-soft);
+    cursor: pointer;
+}
+
+.modal__close:hover { color: var(--head); background: var(--bg); }
+
+.modal__body { padding: 18px 22px 4px; font-size: 16px; line-height: 1.55; color: var(--ink); }
+.modal__body h3 { font-size: 17px; margin-bottom: 8px; color: var(--head); }
+.modal__body p + p { margin-top: 10px; }
+
+.modal__foot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 18px 22px 22px;
+}
+
+.modal__foot .btn { padding: 12px 22px; }
+
+.missed {
+    margin-top: 14px;
+    padding: 12px 14px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--alert);
+    border-radius: var(--radius);
+}
+
+.missed p { font-weight: 600; }
+.missed p + .missed__list + p { margin-top: 12px; }
+
+.missed__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+    list-style: none;
+}
+
+.missed__list button {
+    min-width: 44px;
+    height: 40px;
+    padding: 0 8px;
+    background: var(--white);
+    border: 1px solid var(--ink-soft);
+    border-radius: var(--radius);
+    font: inherit;
+    font-size: 15px;
+    color: var(--ink);
+    cursor: pointer;
+}
+
+.missed__list button:hover { border-color: var(--head); }
+
+.modal__field { display: grid; gap: 6px; margin-top: 4px; font-size: 14px; font-weight: 700; color: var(--head); }
+
+.modal__field textarea {
+    width: 100%;
+    min-height: 110px;
+    padding: 10px 12px;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 400;
+    color: var(--ink);
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    resize: vertical;
+}
+
+.modal__error { margin-top: 6px; font-size: 14px; color: var(--alert); }
+
+/* ===================== Общие элементы кабинетов сотрудников ===================== */
+.container--wide { max-width: 1320px; }
+
+.hero-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 28px;
+    margin-top: 14px;
+}
+
+.hero-tabs a {
+    padding: 6px 0;
+    font-size: 15px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.85);
+    border-bottom: 2px solid transparent;
+}
+
+.hero-tabs a:hover { color: var(--white); border-bottom-color: rgba(255,255,255,0.4); }
+.hero-tabs a[aria-current="page"] { color: var(--white); border-bottom-color: var(--accent); }
+
+.my-course__title a { color: inherit; text-decoration: underline; text-decoration-color: var(--line); text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.my-course__title a:hover { text-decoration-color: var(--accent); }
+
+.list-summary { margin-bottom: 14px; font-size: 15px; color: var(--ink); }
+
+.wide-table.data-table { table-layout: auto; }
+.wide-table.data-table th { width: auto; }
+.wide-table.data-table th, .wide-table.data-table td { overflow-wrap: normal; word-break: normal; }
+.wide-table thead th { background: var(--bg); white-space: nowrap; }
+.wide-table tbody th { background: var(--white); font-weight: 600; color: var(--head); }
+.wide-table tbody td { color: var(--ink); }
+.wide-table tfoot th, .wide-table tfoot td { background: var(--white); font-weight: 700; color: var(--head); border-top: 1px solid var(--line); border-bottom: none; }
+.wide-table .num, .mini-table .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+.nowrap { white-space: nowrap; }
+
+.cell-note {
+    display: block;
+    margin-top: 2px;
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--ink-soft);
+}
+
+.table-note { margin-top: 10px; font-size: 13px; color: var(--ink-soft); max-width: 820px; }
+
+.btn-small {
+    min-height: 36px;
+    padding: 6px 12px;
+    background: var(--white);
+    border: 1px solid rgba(28, 39, 51, 0.3);
+    border-radius: var(--radius);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--head);
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.btn-small:hover { border-color: var(--accent); background: var(--bg); }
+
+.cell-actions { white-space: nowrap; }
+.cell-actions .btn-small + .btn-small { margin-left: 6px; }
+
+/* новая строка журнала заметна сразу после действия */
+@keyframes rowNew { from { background-color: rgba(94, 149, 200, 0.28); } to { background-color: transparent; } }
+.journal-table tr.is-new td { animation: rowNew 2.4s ease-out; }
+.journal-table td:nth-child(2) { white-space: nowrap; }
+
+.notice {
+    margin: 14px 0;
+    padding: 12px 16px;
+    max-width: 820px;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--accent);
+    border-radius: var(--radius);
+    font-size: 15px;
+    color: var(--ink);
+}
+
+.notice p + p { margin-top: 6px; }
+.notice--warn { border-left-color: var(--alert); }
+
+.choice { border: 0; margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; }
+.choice legend { float: left; margin-right: 16px; font-weight: 700; color: var(--head); }
+.choice label { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; }
+.choice input { width: 18px; height: 18px; accent-color: var(--head-2); }
+
+/* ===================== Реестр протоколов ===================== */
+.period {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px 16px;
+    margin-bottom: 16px;
+}
+
+.period label { display: grid; gap: 4px; font-size: 13px; font-weight: 700; color: var(--head); }
+
+.period input[type="date"] {
+    min-height: 46px;
+    padding: 8px 12px;
+    font: inherit;
+    font-size: 15px;
+    color: var(--ink);
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+}
+
+.period .btn { padding: 12px 22px; }
+.btn[disabled] { opacity: .5; cursor: not-allowed; }
+
+.registry tr.is-annulled th a, .registry tr.is-annulled td { color: var(--ink-soft); }
+.registry tr.is-annulled td:nth-child(6), .registry tr.is-annulled td:nth-child(7) { text-decoration: line-through; }
+.registry tr.is-annulled td strong { color: var(--alert); }
+
+/* ===================== Протокол для печати ===================== */
+.doc-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 20px;
+    margin-bottom: 20px;
+    max-width: 820px;
+}
+
+.doc-tools .btn { padding: 12px 26px; }
+.doc-note { flex: 1 1 320px; font-size: 13px; color: var(--ink-soft); }
+
+.sheet {
+    max-width: 820px;
+    margin-bottom: 24px;
+    padding: 48px 56px;
+    background: var(--white);
+    border: 1px solid var(--line);
+    font-family: "Times New Roman", Times, serif;
+    font-size: 16px;
+    line-height: 1.4;
+    color: #000;
+}
+
+.sheet__org { text-align: center; }
+
+.sheet__title {
+    margin: 28px 0 8px;
+    font-family: inherit;
+    font-size: 18px;
+    line-height: 1.4;
+    letter-spacing: 0;
+    text-align: center;
+}
+
+.sheet__subtitle { font-family: inherit; font-size: 17px; letter-spacing: 0; text-align: center; }
+.sheet__caption { margin: 6px 0 14px; text-align: center; }
+.sheet__place { display: flex; justify-content: space-between; margin-bottom: 18px; }
+
+.sheet__annul {
+    margin-bottom: 16px;
+    padding: 8px 12px;
+    border: 2px solid #000;
+    font-weight: 700;
+}
+
+.sheet__facts { width: 100%; border-collapse: collapse; margin-bottom: 18px; }
+.sheet__facts th { width: 190px; padding: 3px 12px 3px 0; text-align: left; vertical-align: top; font-weight: 400; }
+.sheet__facts td { padding: 3px 0; vertical-align: top; font-weight: 700; }
+
+.sheet__table { width: 100%; border-collapse: collapse; margin-bottom: 14px; }
+.sheet__table th, .sheet__table td { padding: 4px 8px; border: 1px solid #000; text-align: left; vertical-align: top; }
+.sheet__table thead th { font-weight: 700; }
+.sheet__table tfoot td { font-weight: 700; }
+.sheet__table .num { text-align: right; white-space: nowrap; }
+.sheet__answers { font-size: 14px; }
+.sheet__answers th:nth-child(2) { width: 38%; }
+
+.sheet__total { margin-top: 4px; }
+.sheet__verdict { margin-top: 6px; font-size: 18px; font-weight: 700; }
+
+.sheet__sign, .sheet__signhint {
+    display: grid;
+    grid-template-columns: 110px minmax(120px, 240px) auto;
+    gap: 0 10px;
+    justify-content: start;
+    align-items: end;
+}
+
+.sheet__sign { margin-top: 44px; }
+.sheet__line { border-bottom: 1px solid #000; height: 1.2em; }
+.sheet__signhint { font-size: 12px; text-align: center; }
+
+/* ===================== Настройка экзамена ===================== */
+.course-pick { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; max-width: 820px; }
+.course-pick label { font-size: 13px; font-weight: 700; color: var(--head); }
+
+.course-pick select, .bank-q select {
+    min-height: 44px;
+    padding: 8px 10px;
+    font: inherit;
+    font-size: 15px;
+    color: var(--ink);
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    max-width: 100%;
+}
+
+.picks { max-width: 820px; }
+
+.num-input {
+    width: 84px;
+    min-height: 40px;
+    padding: 6px 8px;
+    font: inherit;
+    font-size: 15px;
+    text-align: right;
+    color: var(--ink);
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+}
+
+.num-input:focus { background: var(--white); border-color: var(--accent); }
+
+.settings, .bank-load { max-width: 820px; }
+.settings-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.settings .form-field input { border-radius: var(--radius); }
+.check-list { display: grid; gap: 4px; margin-top: 18px; }
+.check-list label { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 15px; cursor: pointer; }
+.check-list input { width: 18px; height: 18px; accent-color: var(--head-2); flex-shrink: 0; }
+.save-state { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; color: var(--ink-soft); }
+
+.bank-load__now { font-size: 15px; color: var(--ink); }
+.bank-load__actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 14px; }
+.bank-load__actions .btn { padding: 12px 20px; }
+.file-btn { position: relative; cursor: pointer; }
+.file-btn input { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+.file-btn:focus-within { outline: 3px solid var(--head-2); outline-offset: 2px; }
+
+.import-errors {
+    margin: 14px 0;
+    max-width: 820px;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--alert);
+    border-radius: var(--radius);
+}
+
+.import-errors summary { padding: 12px 16px; font-weight: 700; color: var(--head); cursor: pointer; }
+.import-errors ol, .err-list { margin: 0 16px 10px 44px; font-size: 14px; color: var(--ink); }
+.import-errors li, .err-list li { margin-bottom: 4px; }
+.import-errors .table-note { margin: 0 16px 14px; }
+.err-list { margin: 8px 0 0; padding-left: 40px; max-height: 180px; overflow-y: auto; }
+.missed + p { margin-top: 14px; }
+
+/* Папки: разделы банка вопросов и разделы лекций */
+.folder {
+    margin-top: 10px;
+    max-width: 980px;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+}
+
+.folder > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 52px;
+    padding: 10px 18px 10px 44px;
+    position: relative;
+    list-style: none;
+    cursor: pointer;
+}
+
+.folder > summary::-webkit-details-marker { display: none; }
+
+.folder > summary::before {
+    content: "";
+    position: absolute;
+    left: 20px;
+    top: 50%;
+    width: 8px;
+    height: 8px;
+    margin-top: -6px;
+    border: solid var(--accent);
+    border-width: 0 2px 2px 0;
+    transform: rotate(-45deg);
+    transition: transform .15s ease;
+}
+
+.folder[open] > summary::before { transform: rotate(45deg); margin-top: -8px; }
+.folder[open] > summary { border-bottom: 1px solid var(--line); }
+.folder > summary:hover { background: var(--bg); }
+.folder__title { font-size: 16px; font-weight: 700; color: var(--head); }
+.folder__count { flex-shrink: 0; font-size: 14px; color: var(--ink-soft); white-space: nowrap; }
+.folder__hint { padding: 12px 18px 0; font-size: 14px; color: var(--ink-soft); }
+.folder__hint:last-child { padding-bottom: 14px; }
+
+.bank-list { list-style: none; padding: 4px 18px 8px; }
+
+.bank-q {
+    display: grid;
+    grid-template-columns: 30px minmax(0, 1fr) 200px auto;
+    gap: 12px;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 15px;
+}
+
+.bank-q:last-child { border-bottom: 0; }
+.bank-q__no { color: var(--ink-soft); text-align: right; }
+.bank-q select { width: 100%; min-height: 40px; font-size: 14px; }
+
+.mini-table { width: 100%; margin: 12px 0; border-collapse: collapse; font-size: 15px; }
+.mini-table th, .mini-table td { padding: 6px 0; border-bottom: 1px solid var(--line); text-align: left; font-weight: 400; }
+.mini-table td { width: 80px; font-weight: 700; }
+
+.modal__dialog--wide { width: min(680px, 100%); }
+.q-preview .q-text { font-size: 17px; }
+.q-preview .q-options { margin: 0 0 4px; }
+.q-preview .q-option { margin: 0; }
+
+.q-short {
+    width: 100%;
+    max-width: 480px;
+    min-height: 46px;
+    padding: 8px 12px;
+    font: inherit;
+    font-size: 16px;
+    color: var(--ink);
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+}
+
+.q-short:focus { background: var(--white); border-color: var(--accent); }
+
+.result__left { margin-top: 10px; font-size: 14px; color: var(--ink-soft); }
+.result__actions .btn + .btn { margin-left: 0; }
+
+/* ===================== Страница курса ===================== */
+.ico-check {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    fill: none;
+    stroke: var(--head-2);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vertical-align: -2px;
+}
+
+.bar {
+    display: inline-block;
+    width: 96px;
+    height: 6px;
+    margin-left: 12px;
+    background: var(--bg-dim);
+    border-radius: 3px;
+    overflow: hidden;
+    vertical-align: middle;
+}
+
+.bar > span { display: block; height: 100%; background: var(--head-2); }
+
+.next-note { margin-top: 10px; font-size: 14px; line-height: 1.5; color: var(--ink-soft); }
+.my-course__action .next-note { margin-top: 12px; }
+
+.course-shell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    grid-template-areas: "main next";
+    gap: 28px;
+    align-items: start;
+}
+
+.course-main { min-width: 0; max-width: 980px; }
+.course-next { grid-area: next; position: sticky; top: 104px; }
+
+.course-next h2 { font-size: 18px; color: var(--head); margin-bottom: 12px; }
+.course-next h3 { margin: 20px 0 8px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 15px; }
+.course-next .btn { display: block; margin-top: 0; text-align: center; padding: 14px 18px; }
+
+.next-open {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    margin-top: 12px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--ink);
+}
+
+.next-open .ico-check { margin-top: 3px; }
+
+.checks { list-style: none; display: grid; gap: 10px; }
+.aside-card .checks { padding-left: 0; }
+.checks li { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 0; font-size: 15px; color: var(--ink); }
+
+.checks__box {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    margin-top: 1px;
+    flex-shrink: 0;
+    border: 1.5px solid var(--ink-soft);
+    border-radius: var(--radius);
+    background: var(--white);
+}
+
+.checks .is-done .checks__box { border-color: var(--head-2); }
+.checks .is-optional .checks__box { border-style: dashed; }
+.checks__box .ico-check { width: 13px; height: 13px; }
+
+.block-title--first { margin-top: 0; }
+
+.lec-list { list-style: none; padding: 2px 18px 4px; }
+.lec-list li + li { border-top: 1px solid var(--line); }
+
+.lec {
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr) auto;
+    gap: 2px 12px;
+    align-items: center;
+    min-height: 44px;
+    padding: 7px 0;
+    font-size: 15px;
+    color: var(--head);
+}
+
+.lec__title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    line-height: 1.4;
+}
+
+a.lec:hover .lec__title { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; }
+.lec__no { font-weight: 700; }
+.lec__side { font-size: 13px; color: var(--ink-soft); white-space: nowrap; }
+.lec__side b { font-weight: 700; color: var(--head); }
+.lec.is-locked { color: var(--ink-soft); }
+
+.st-ico { display: inline-flex; width: 20px; height: 20px; color: var(--ink-soft); }
+.st-ico svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.st-ico--done { color: var(--head-2); }
+.st-ico--done circle { fill: currentColor; }
+.st-ico--done path { stroke: var(--white); stroke-width: 2.2; }
+.st-ico--wait { color: var(--head); }
+.st-ico--back { color: var(--alert); }
+
+.folder__count .ico-check { margin-right: 6px; }
+.folder__count.is-done { color: var(--head-2); font-weight: 600; }
+
+.unit { max-width: 980px; padding: 22px 24px; font-size: 15px; color: var(--ink); }
+.unit__actions { margin-top: 16px; }
+.unit__actions .btn { padding: 12px 24px; }
+.unit__actions .exam-wait { max-width: 420px; }
+.unit__open { margin-top: 14px; font-size: 14px; color: var(--ink-soft); }
+.facts--wide > div { grid-template-columns: 120px minmax(0, 1fr); }
+
+/* ===================== Лекция ===================== */
+.lecture {
+    max-width: 860px;
+    padding: 36px 44px 32px;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+}
+
+.lecture__title { font-size: 24px; line-height: 1.3; color: var(--head); }
+
+.lecture__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 20px;
+    margin-top: 10px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--line);
+    font-size: 14px;
+    color: var(--ink-soft);
+}
+
+.lecture__status { display: inline-flex; align-items: center; gap: 6px; }
+.lecture__status.is-read { color: var(--head-2); font-weight: 600; }
+
+.lecture__resume {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+    margin-top: 16px;
+    padding: 10px 14px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    font-size: 15px;
+}
+
+.lecture__resume[hidden] { display: none; }
+
+.lecture-toc {
+    margin-top: 18px;
+    padding: 14px 18px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+}
+
+.lecture-toc p { font-size: 14px; font-weight: 700; color: var(--head); }
+.lecture-toc ol { margin: 6px 0 0 22px; }
+
+.lecture-toc button {
+    min-height: 32px;
+    padding: 4px 0;
+    background: none;
+    border: 0;
+    font: inherit;
+    font-size: 15px;
+    color: var(--head);
+    text-align: left;
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
+.lecture-toc button:hover { color: var(--head-2); }
+
+.lecture__text { margin-top: 8px; font-size: 17px; line-height: 1.65; color: var(--ink); max-width: 72ch; }
+.lecture__text h3 { margin: 28px 0 10px; font-size: 19px; line-height: 1.35; color: var(--head); scroll-margin-top: 104px; }
+.lecture__text h3:focus { outline: none; }
+.lecture__text p { margin-bottom: 14px; }
+.lecture__text ul { margin: 0 0 14px 22px; }
+.lecture__text li { margin-bottom: 6px; }
+
+.lecture__done {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 28px;
+    padding-top: 22px;
+    border-top: 1px solid var(--line);
+}
+
+.lecture__done .btn { padding: 14px 28px; }
+.lecture__read { display: inline-flex; align-items: center; gap: 8px; min-height: 50px; padding-right: 8px; font-size: 16px; font-weight: 700; color: var(--head-2); }
+.lecture__read:focus { outline: none; }
+.lecture__hint { margin-top: 12px; font-size: 13px; color: var(--ink-soft); }
+.lecture__next { margin-top: 18px; font-size: 16px; }
+.lecture__actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+.lecture__actions .btn { padding: 12px 22px; }
+
+/* ===================== Учебный тест ===================== */
+.q-feedback {
+    margin-top: 20px;
+    padding: 14px 16px;
+    max-width: 900px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--head-2);
+    border-radius: var(--radius);
+}
+
+.q-feedback:focus { outline: none; }
+.q-feedback.is-wrong { border-left-color: var(--alert); }
+.q-feedback.is-part { border-left-style: double; border-left-width: 6px; }
+
+.q-feedback__verdict {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--head);
+}
+
+.q-feedback.is-wrong .q-feedback__verdict { color: var(--alert); }
+.ico-cross { font-size: 22px; line-height: 1; font-weight: 700; }
+.q-explain { margin-top: 12px; font-size: 16px; line-height: 1.55; color: var(--ink); }
+.q-explain[hidden] { display: none; }
+.q-explain p + p { margin-top: 8px; }
+
+/* учебный режим: квадрат закрашен целиком (зелёный — верно, жёлтый — частично, красный — неверно; для центров ДПО, Артур 30.11),
+   тёмная обводка цвета шапки, цифры чёрные и на том же уровне */
+.q-nav__btn.is-right,
+.q-nav__btn.is-part,
+.q-nav__btn.is-wrong { border: 2px solid var(--head); padding-top: 1px; color: var(--ink); }
+.q-nav__btn.is-right { background: #4CAF6E; }
+.q-nav__btn.is-part { background: #F2C14E; }
+.q-nav__btn.is-wrong { background: #E2665C; }
+.q-nav__btn.is-current.is-right,
+.q-nav__btn.is-current.is-part,
+.q-nav__btn.is-current.is-wrong { border-width: 3px; padding-top: 0; }
+
+.q-option input:disabled, .q-option input:disabled + span { cursor: default; }
+.exam--training .q-option:has(input:disabled):hover { background: none; }
+.exam--training .q-option.is-chosen:has(input:disabled):hover { background: var(--bg-dim); }
+.tr-count { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+
+.repeat-list { list-style: none; display: grid; gap: 10px; font-size: 16px; }
+
+/* строка «Вопрос N из M» и время в нижней полосе — только на узких экранах */
+.q-pager__info { display: none; }
+
+/* ===================== Вход ===================== */
+html.is-guest .view-as,
+html.is-guest .util-logout { display: none; }
+
+.utility-bar a.util-logout {
+    padding-left: 14px;
+    border-left: 1px solid rgba(255,255,255,0.25);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.login-shell {
+    display: grid;
+    grid-template-columns: minmax(0, 440px) minmax(0, 320px);
+    gap: 28px;
+    align-items: start;
+}
+
+.login h2, .consent h2 { margin-bottom: 18px; font-size: 22px; line-height: 1.3; color: var(--head); }
+
+.login__field { display: grid; gap: 6px; margin-bottom: 16px; }
+.login__field label { font-size: 14px; font-weight: 700; color: var(--head); }
+
+.login__field input {
+    width: 100%;
+    min-height: 52px;
+    padding: 10px 14px;
+    font: inherit;
+    font-size: 17px;
+    color: var(--ink);
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+}
+
+.login__field input:focus { background: var(--white); border-color: var(--accent); }
+.login__field input[aria-invalid="true"] { border-color: var(--alert); }
+
+.login__pass { position: relative; }
+.login__pass input { padding-right: 124px; }
+
+.login__eye {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 44px;
+    padding: 0 10px;
+    background: none;
+    border: 0;
+    border-radius: var(--radius);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--head);
+    cursor: pointer;
+}
+
+.login__eye svg { width: 18px; height: 18px; fill: var(--ink-soft); }
+.login__eye:hover { background: var(--bg-dim); }
+
+.login__error { font-size: 14px; line-height: 1.45; color: var(--alert); }
+.login__error[hidden] { display: none; }
+
+.login__submit { display: block; width: 100%; margin-top: 4px; padding: 15px 20px; font-size: 16px; }
+.login__links { margin: 14px 0 12px; }
+
+.login__link {
+    min-height: 32px;
+    padding: 2px 0;
+    background: none;
+    border: 0;
+    border-bottom: 2px solid var(--accent);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--head);
+    cursor: pointer;
+}
+
+.login-demo h2 { margin-bottom: 8px; font-size: 18px; color: var(--head); }
+.login-demo__buttons { display: grid; gap: 10px; margin-top: 14px; }
+.login-demo .btn { margin-top: 0; padding: 13px 16px; }
+
+.modal__field input {
+    width: 100%;
+    min-height: 48px;
+    padding: 10px 12px;
+    font: inherit;
+    font-size: 16px;
+    font-weight: 400;
+    color: var(--ink);
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+}
+
+.consent { max-width: 680px; font-size: 16px; line-height: 1.55; color: var(--ink); }
+.consent__list { margin: 10px 0 18px 22px; }
+.consent__list li { margin-bottom: 4px; }
+
+.consent__check {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    min-height: 44px;
+    padding: 12px 14px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    cursor: pointer;
+}
+
+.consent__check input { width: 20px; height: 20px; margin-top: 2px; flex-shrink: 0; accent-color: var(--head-2); }
+.consent .login__error { margin-top: 8px; }
+.consent__actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 12px; }
+.consent__actions .btn { padding: 13px 26px; }
+
+/* ===================== Практические занятия ===================== */
+
+.pz-text { margin-top: 16px; font-size: 17px; line-height: 1.6; color: var(--ink); max-width: 72ch; }
+
+.pz-kind {
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+    font-size: 15px;
+    color: var(--ink-soft);
+    max-width: 72ch;
+}
+
+.pz-status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    margin-top: 12px;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--head);
+}
+
+.pz-status.is-done { color: var(--head-2); }
+.pz-status.is-back { color: var(--alert); }
+.cell-note--inline { display: inline; margin: 0; font-weight: 400; }
+
+.pz-sent {
+    margin-top: 14px;
+    padding: 14px 16px;
+    max-width: 72ch;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    font-size: 15px;
+}
+
+.pz-sent__head { margin-bottom: 6px; font-size: 13px; color: var(--ink-soft); }
+.pz-sent__text { white-space: pre-wrap; line-height: 1.55; color: var(--ink); }
+.pz-sent p + p { margin-top: 8px; }
+
+.pz-form { display: grid; gap: 16px; margin-top: 16px; max-width: 72ch; }
+.pz-form textarea { min-height: 170px; border-radius: var(--radius); font-size: 16px; line-height: 1.5; }
+.pz-form input[type="file"] { min-height: 46px; border-radius: var(--radius); font-size: 15px; }
+.pz-form__actions .btn { padding: 14px 28px; }
+.pz .exam-wait { margin-top: 14px; max-width: 420px; }
+.pz .next-note { max-width: 72ch; }
+
+.review-list { list-style: none; display: grid; gap: 14px; max-width: 980px; }
+
+.review {
+    padding: 20px 22px;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--accent);
+    border-radius: var(--radius);
+    font-size: 15px;
+    color: var(--ink);
+}
+
+.review__who { display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: baseline; }
+.review__who strong { font-size: 17px; color: var(--head); }
+.review__who span { color: var(--ink-soft); font-size: 14px; }
+.review__task { margin: 10px 0 12px; font-size: 14px; color: var(--ink-soft); }
+.review .pz-sent__text { padding: 12px 14px; background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius); }
+.review p + p { margin-top: 10px; }
+.review__actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.review__actions .btn { padding: 12px 24px; }
+
+/* ===================== Узкие экраны ===================== */
+@media (max-width: 1000px) {
+    .exam {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 16px 16px 48px;
+    }
+
+    .exam-side { position: static; order: 3; }
+    .q-info { display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: baseline; }
+    .q-info__state, .q-info__grade, .q-info__flag, .q-info__report { margin-top: 0; width: auto; }
+    .q-nav { grid-template-columns: repeat(5, 44px); gap: 8px; }
+    .q-nav__btn { width: 44px; height: 46px; font-size: 15px; }
+
+    /* номер вопроса, время и «Следующая страница» всегда на виду */
+    .q-pager {
+        position: sticky;
+        bottom: 0;
+        z-index: 50;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 12px -16px 0;
+        padding: 8px 16px 10px;
+        background: var(--bg);
+        border-top: 1px solid var(--line);
+    }
+
+    .q-pager__info {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        width: 100%;
+        font-size: 14px;
+        color: var(--ink);
+    }
+
+    .q-pager__info b { font-variant-numeric: tabular-nums; color: var(--head); }
+    .q-pager .btn { flex: 1 1 0; min-width: 0; padding: 13px 4px; font-size: 14px; text-align: center; white-space: nowrap; }
+    .q-pager__next { margin-left: 0; }
+    /* на хостинге с плавающим значком в углу — кнопки полосы над ним */
+    body:has(> #nl-badge-frame) .q-pager { padding-bottom: 76px; }
+    .q-body { min-height: 0; }
+
+    .course-shell { grid-template-columns: minmax(0, 1fr); grid-template-areas: "next" "main"; gap: 20px; }
+    .course-next { position: static; }
+
+    html { scroll-padding-bottom: 130px; }
+    .q-pager { padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
+    .btn-small { min-height: 44px; }
+    .lecture-toc button { min-height: 44px; }
+    .login__link { min-height: 44px; }
+    .hero-tabs a { display: inline-flex; align-items: center; min-height: 44px; padding: 0; }
+    .calc__screen, .calc__keys button { height: 44px; }
+    .missed__list button { height: 44px; }
+    .num-input, .bank-q select { min-height: 44px; }
+    .q-info { gap: 0 16px; padding: 8px 12px; }
+    .q-info__flag { flex: 0 0 auto; width: auto; min-height: 44px; align-items: center; }
+    .q-info__report { flex: 1 1 150px; width: auto; min-height: 44px; }
+    .exam-finish { min-height: 44px; }
+    .cell-actions .btn-small { margin: 2px 0; }
+}
+
+@media (max-width: 768px) {
+    .view-as .container { padding-top: 2px; padding-bottom: 4px; gap: 0 16px; }
+    .view-as__label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+    }
+    .view-as__roles { width: 100%; justify-content: space-between; flex-wrap: nowrap; }
+    .view-as__role, .view-as__reset { min-height: 44px; }
+    .view-as select { min-height: 44px; }
+    .view-as__tools { width: 100%; justify-content: space-between; }
+    .view-as__student span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .view-as__reset { padding: 4px 10px; }
+
+    .page-hero--portal { padding: 14px 0 12px; }
+    .page-hero--portal h1 { font-size: 22px; }
+    .portal-user { margin-top: 2px; font-size: 14px; }
+    .crumbs { margin-top: 4px; }
+    .hero-tabs { margin-top: 8px; }
+    .page-body--portal { padding: 16px 0 48px; }
+
+    .my-course {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 14px;
+        padding: 16px;
+    }
+
+    /* главная кнопка курса — сразу под названием, до подробностей */
+    .my-course__main { display: contents; }
+    .my-course__meta { order: 1; }
+    .my-course__title { order: 2; margin-top: -10px; }
+    .my-course__action { order: 3; }
+    .my-course .facts { order: 4; margin-top: 0; }
+    .bar { width: 64px; margin-left: 8px; }
+
+    .review__actions .btn, .pz-form__actions .btn { width: 100%; text-align: center; }
+    .review { padding: 16px; }
+    .review__task { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+    .pz-form input[type="file"] { min-height: 48px; }
+    .lec-list { padding: 2px 14px 6px; }
+    .folder > summary { padding-right: 14px; flex-wrap: wrap; gap: 2px 12px; }
+    .unit { padding: 18px 16px; }
+    .unit__actions .btn { display: block; text-align: center; }
+    .facts--wide > div { grid-template-columns: 96px minmax(0, 1fr); }
+
+    .lecture { padding: 20px 16px 22px; }
+    .lecture__title { font-size: 21px; }
+    .lecture__text { font-size: 17px; }
+    .lecture__done .btn, .lecture__actions .btn { width: 100%; text-align: center; min-height: 52px; }
+    .lecture__read { width: 100%; }
+
+    .my-course__title { font-size: 16px; }
+    .facts > div { grid-template-columns: 84px minmax(0, 1fr); }
+
+    .exam-intro { padding: 20px 16px; }
+    .exam-intro .facts > div { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .exam-intro__actions .btn { width: 100%; text-align: center; }
+
+    .q-body { padding: 18px 16px; }
+    .q-match th { display: block; width: auto; padding: 10px 0 0; }
+    .q-match td { display: block; padding: 4px 0 8px; }
+
+    .modal { padding-top: 6vh; }
+    .modal__foot .btn { width: 100%; text-align: center; }
+
+    .settings-grid { grid-template-columns: minmax(0, 1fr); }
+    .login-shell { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+    .login.form-card, .consent.form-card { padding: 20px 16px; }
+    .login h2, .consent h2 { margin-bottom: 12px; font-size: 20px; }
+    .login__field { margin-bottom: 12px; }
+    .consent__actions .btn { width: 100%; text-align: center; }
+    .utility-bar a.util-logout { width: auto; height: 36px; padding: 0 10px; border-left: 0; font-size: 13px; }
+    .bank-q { grid-template-columns: 26px minmax(0, 1fr); }
+    .bank-q__move, .bank-q .btn-small { grid-column: 2; }
+    .bank-load__actions .btn, .period .btn, .doc-tools .btn { width: 100%; text-align: center; }
+    .sheet { padding: 24px 18px; }
+    .sheet--appendix { overflow-x: auto; }
+    .sheet__facts th { width: 120px; }
+    .result__actions .btn { flex: 1 1 100%; text-align: center; }
+}
+
+/* ===================== Этап Г: строка под заголовком, курс без карточки «Что дальше», итог теста ===================== */
+.page-lead {
+    margin: 0 0 18px;
+    max-width: 760px;
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--ink);
+}
+
+.course-status {
+    margin: 0 0 22px;
+    padding: 12px 16px;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--accent);
+    border-radius: var(--radius);
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--ink);
+}
+
+.unit__sub { margin: 20px 0 4px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 16px; color: var(--head); }
+.unit .facts + .unit__sub { margin-top: 18px; }
+.unit__sub:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+.unit .unit__open { margin-top: 4px; }
+.unit .checks { margin-top: 12px; }
+.unit .next-open, .unit .next-note { max-width: 72ch; }
+
+.exam-rule {
+    margin-top: 16px;
+    padding: 10px 14px;
+    max-width: 560px;
+    background: var(--bg);
+    border-left: 4px solid var(--head-2);
+    border-radius: var(--radius);
+    font-size: 15px;
+    color: var(--ink);
+}
+
+.modal__body .exam-rule { margin-top: 12px; max-width: none; }
+
+/* учебный тест: верный ответ виден сразу после проверки */
+.q-feedback__right { margin: 0 0 12px; font-size: 16px; line-height: 1.5; color: var(--ink); }
+.q-feedback__right b { color: var(--head); }
+
+.q-option__mark {
+    display: inline-block;
+    margin-left: 8px;
+    padding: 1px 8px;
+    background: var(--head-2);
+    border-radius: var(--radius);
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 700;
+    line-height: 1.6;
+    color: var(--white);
+    white-space: nowrap;
+    vertical-align: 1px;
+}
+
+.q-option__mark.is-miss { background: var(--alert); }
+.q-option.is-correct { box-shadow: inset 3px 0 0 var(--head-2); }
+.q-option.is-miss { box-shadow: inset 3px 0 0 var(--alert); }
+
+/* итог учебного теста: раздел — сколько верно — что повторить */
+.result-sub { margin: -10px 0 18px; font-size: 16px; color: var(--ink-soft); }
+.result-repeat { margin-bottom: 14px; font-size: 16px; line-height: 1.6; color: var(--ink); }
+
+.sec-results {
+    list-style: none;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    font-size: 15px;
+    color: var(--ink);
+}
+
+.sec-results > li {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) 84px minmax(0, 1fr);
+    gap: 4px 20px;
+    align-items: baseline;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--line);
+}
+
+.sec-results > li:last-child { border-bottom: 0; }
+.sec-results__head { background: var(--bg); font-size: 14px; font-weight: 700; color: var(--head); }
+.sec-result__title { font-weight: 600; color: var(--head); line-height: 1.4; }
+.sec-result__score b { font-size: 16px; font-variant-numeric: tabular-nums; color: var(--head); white-space: nowrap; }
+.sec-result__repeat { line-height: 1.5; }
+.sec-result__repeat .ico-check { margin-right: 6px; }
+.sec-result.is-done .sec-result__repeat { color: var(--head-2); font-weight: 600; }
+
+/* экзаменатор: уход со страницы, подтверждение действия */
+.away-note { color: var(--alert); font-weight: 600; }
+
+.toast {
+    position: fixed;
+    left: 50%;
+    bottom: 20px;
+    z-index: 1500;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    width: min(560px, calc(100% - 32px));
+    padding: 14px 12px 14px 18px;
+    transform: translateX(-50%);
+    background: var(--head);
+    border-left: 4px solid var(--accent);
+    border-radius: var(--radius);
+    box-shadow: 0 12px 32px rgba(17, 24, 32, 0.35);
+    font-size: 15px;
+    line-height: 1.45;
+    color: var(--white);
+}
+
+.toast[hidden] { display: none; }
+.toast p { flex: 1 1 auto; min-width: 0; }
+.toast a { color: var(--white); font-weight: 700; border-bottom: 2px solid var(--accent); white-space: nowrap; }
+.toast__close { flex: none; width: 44px; height: 44px; margin: -8px -4px -8px 0; background: none; border: 0; font-size: 24px; line-height: 1; color: var(--white); cursor: pointer; }
+body:has(> #nl-badge-frame) .toast { bottom: 84px; }
+/* на узком экране во время теста внизу стоит полоса с кнопками — подтверждение выше неё */
+@media (max-width: 1000px) {
+    body:has(.exam) .toast { bottom: 128px; }
+    body:has(> #nl-badge-frame):has(.exam) .toast { bottom: 190px; }
+}
+@media print { .toast { display: none !important; } }
+.sec-tests td:nth-child(3), .sec-tests td:nth-child(4) { white-space: nowrap; }
+.cards-only { display: none; }
+.tab-short { display: none; }
+@media (min-width: 769px) { .examinees td:nth-child(2), .examinees .text-link, .registry .text-link { white-space: nowrap; } }
+
+.tab-badge {
+    display: inline-block;
+    min-width: 20px;
+    margin-left: 4px;
+    padding: 0 6px;
+    background: var(--accent);
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 20px;
+    text-align: center;
+    color: var(--head);
+}
+
+/* преподаватель: сколько вопросов брать из раздела */
+.pick-list {
+    list-style: none;
+    max-width: 820px;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    font-size: 15px;
+    color: var(--ink);
+}
+
+.pick {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 96px 236px;
+    gap: 6px 16px;
+    align-items: center;
+    padding: 8px 16px;
+    border-bottom: 1px solid var(--line);
+}
+
+.pick:last-child { border-bottom: 0; }
+.pick__title { font-weight: 600; color: var(--head); line-height: 1.4; }
+.pick__have { color: var(--ink-soft); white-space: nowrap; }
+.pick__take { display: flex; align-items: center; justify-content: flex-end; gap: 10px; white-space: nowrap; }
+.pick--total { min-height: 48px; background: var(--bg); }
+.pick--total .pick__take b { display: inline-block; width: 84px; padding-right: 9px; text-align: right; font-variant-numeric: tabular-nums; color: var(--head); }
+.sec-tests { max-width: 980px; }
+.settings .facts { margin-top: 0; }
+.settings .facts + .check-list { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--line); }
+.page-stub .btn { margin-top: 14px; padding: 12px 22px; }
+.save-state strong { color: var(--head-2); }
+
+@media (max-width: 768px) {
+    .page-lead { margin-bottom: 14px; font-size: 15px; }
+    .course-status { margin-bottom: 16px; padding: 10px 14px; font-size: 15px; }
+
+    /* строка раздела: подпись справа уходит под название */
+    .lec { grid-template-columns: 20px minmax(0, 1fr); align-items: start; padding: 9px 0; }
+    .lec .st-ico { margin-top: 1px; }
+    .lec__side { grid-column: 2; white-space: normal; }
+    .lec__side:empty { display: none; }
+    .folder > summary { min-height: 56px; }
+    .folder__title { flex: 1 1 100%; font-size: 15px; line-height: 1.35; }
+
+    .sec-results__head { display: none !important; }
+    .sec-results > li { grid-template-columns: minmax(0, 1fr); gap: 2px; padding: 12px 14px; }
+    .sec-result__score::before { content: "Верно: "; color: var(--ink-soft); }
+
+    .pick { grid-template-columns: minmax(0, 1fr) auto; padding: 10px 14px; }
+    .pick__title { grid-column: 1 / -1; }
+
+    .hero-tabs { gap: 0 18px; }
+    .hero-tabs a { font-size: 14px; }
+    .tab-short { display: inline; }
+    .tab-full { display: none; }
+
+    /* длинное название курса под заголовком — не больше двух строк */
+    .portal-user { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+
+    /* ссылки в тексте и в «пути»: зона нажатия 44 px, вид не меняется */
+    .text-link, .crumbs a, .toast a { position: relative; }
+    .text-link::after, .crumbs a::after, .toast a::after { content: ""; position: absolute; left: -4px; right: -4px; top: 50%; height: 44px; transform: translateY(-50%); }
+    .exam-rule { max-width: none; }
+
+    /* таблицы на телефоне — карточками: заголовок строки сверху, ниже «подпись — значение» */
+    .cards-only { display: inline; }
+    .cards-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .cards-table.data-table { border: 0; background: none; overflow: visible; }
+    .cards-table tfoot { display: block; }
+    .cards-table.data-table tr {
+        margin-bottom: 10px;
+        padding: 12px 14px;
+        background: var(--white);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+    }
+    .cards-table.data-table tr:last-child { border-bottom: 1px solid var(--line); }
+    .cards-table.data-table tbody th,
+    .cards-table.data-table tfoot th { padding: 0 0 6px; background: none; border: 0; font-size: 16px; font-weight: 700; line-height: 1.35; color: var(--head); }
+    .cards-table.data-table th { width: auto !important; }
+    .cards-table.data-table td {
+        position: relative;
+        width: auto !important;
+        min-height: 26px;
+        padding: 3px 0 3px 128px !important;
+        border: 0;
+        font-size: 14px;
+        line-height: 1.45;
+        text-align: left;
+        white-space: normal;
+        text-decoration: none;
+    }
+    .cards-table.data-table td[data-label]::before {
+        content: attr(data-label);
+        position: absolute;
+        left: 0;
+        top: 3px;
+        width: 120px;
+        font-size: 13px;
+        line-height: 1.55;
+        color: var(--ink-soft);
+        text-decoration: none;
+    }
+    .cards-table.data-table td.is-empty { display: none; }
+    .cards-table.data-table td.cell-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; padding: 10px 0 0 !important; border-top: 1px solid var(--line); }
+    .cards-table td.cell-actions .btn-small { flex: 1 1 auto; margin: 0; padding: 6px 10px; white-space: normal; }
+    .cards-table tr.is-new td { animation: none; }
+    /* журнал: сверху мелко «когда — кто», ниже — что сделано */
+    .journal-table.cards-table.data-table tr { padding: 10px 14px; margin-bottom: 8px; }
+    .journal-table.cards-table.data-table td { display: inline; min-height: 0; padding: 0 !important; font-size: 13px; color: var(--ink-soft); }
+    .journal-table.cards-table.data-table td[data-label]::before { content: none; }
+    .journal-table.cards-table.data-table td:nth-child(2)::before { content: " — "; position: static; width: auto; font-size: inherit; }
+    .journal-table.cards-table.data-table td:nth-child(3) { display: block; margin-top: 2px; font-size: 15px; color: var(--ink); }
+    .settings .facts > div { grid-template-columns: 112px minmax(0, 1fr); }
+    .exam-intro h2 { font-size: 17px; }
+    .registry tr.is-annulled td:nth-child(6), .registry tr.is-annulled td:nth-child(7) { text-decoration: none; }
+}
+
+/* ===================== Версия для слабовидящих: то, что нельзя терять ===================== */
+html[class*="a11y-scheme-"] .q-nav__btn,
+html[class*="a11y-scheme-"] .missed__list button,
+html[class*="a11y-scheme-"] .calc,
+html[class*="a11y-scheme-"] .calc__keys button,
+html[class*="a11y-scheme-"] .calc-toggle,
+html[class*="a11y-scheme-"] .view-as select,
+html[class*="a11y-scheme-"] .q-match select,
+html[class*="a11y-scheme-"] .modal__dialog { border-style: solid !important; border-color: currentColor !important; }
+
+html[class*="a11y-scheme-"] .q-option.is-chosen { outline: 2px solid currentColor; }
+/* значки состояния в контрастных схемах — контуром: «выполнено» с галочкой, «не выполнено» пустой круг */
+html[class*="a11y-scheme-"] .st-ico svg, html[class*="a11y-scheme-"] .st-ico svg * { fill: none !important; stroke: currentColor !important; }
+html[class*="a11y-scheme-"] .q-option__mark { border: 1px solid currentColor; }
+html[class*="a11y-scheme-"] .ico-check { stroke: currentColor !important; }
+html[class*="a11y-scheme-"] .view-as__role[aria-pressed="true"] { text-decoration: underline !important; }
+html[class*="a11y-scheme-"] .modal { background-color: rgba(0, 0, 0, 0.6) !important; }
+/* админ-панель: выбранный фильтр и курс видны и без цвета */
+html[class*="a11y-scheme-"] .seg [aria-pressed="true"], html[class*="a11y-scheme-"] .seg [aria-current="page"] { text-decoration: underline !important; text-decoration-thickness: 3px !important; text-underline-offset: 5px; }
+html[class*="a11y-scheme-"] .stat__bar { border: 1px solid currentColor !important; }
+
+/* ===================== Этапы Д и Е: вход «Демо-доступ», профиль, статистика, админ-панель ===================== */
+.login-demo .login-demo__btn { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 11px 16px; text-align: left; }
+.login-demo__name { font-weight: 700; }
+.login-demo__note { font-size: 13px; font-weight: 400; line-height: 1.35; color: var(--ink-soft); }
+
+/* профиль слушателя */
+.profile { display: grid; gap: 16px; max-width: 680px; }
+.profile__card h2 { margin-bottom: 14px; font-size: 18px; color: var(--head); }
+.profile__card .facts { margin-top: 0; }
+.profile__card .btn { padding: 13px 26px; }
+.profile__hint { margin-top: 12px; font-size: 14px; line-height: 1.5; color: var(--ink-soft); }
+.profile__now { margin-bottom: 12px; font-size: 15px; color: var(--ink); }
+.profile__done { display: flex; gap: 8px; align-items: flex-start; margin-top: 14px; font-size: 15px; font-weight: 600; color: var(--head-2); }
+.profile__done .ico-check { margin-top: 3px; }
+.profile .field-hint { margin-top: 2px; }
+.profile .login__field { margin-bottom: 14px; }
+.profile__card .btn ~ .field-hint { margin-top: 12px; }
+
+/* протокол: строка «взамен аннулированного» на листе */
+.sheet__replaces { margin: -4px 0 10px; text-align: center; }
+
+/* преподаватель: доля ошибок по вопросу */
+.stat { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; }
+.stat__bar { display: inline-block; width: 110px; height: 8px; background: var(--bg-dim); border-radius: 4px; overflow: hidden; }
+.stat__bar > span { display: block; height: 100%; background: var(--head-2); }
+.stat b { font-variant-numeric: tabular-nums; color: var(--head); }
+.stats-table tbody th { font-weight: 400; color: var(--ink); max-width: 560px; }
+.stats-table td:nth-child(2), .stats-table td:nth-child(3), .stats-table td:nth-child(4) { font-variant-numeric: tabular-nums; }
+
+/* админ-панель */
+.adm-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 8px; }
+.adm-bar .btn { padding: 12px 20px; }
+.adm-bar--after { margin-top: 12px; }
+.adm-hint { max-width: 760px; margin-bottom: 4px; }
+
+.seg { display: inline-flex; flex-wrap: wrap; margin: 16px 0 14px; background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.seg button, .seg a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 8px 16px;
+    background: none;
+    border: 0;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--head);
+    cursor: pointer;
+}
+.seg > * + * { border-left: 1px solid var(--line) !important; }
+.seg button:hover, .seg a:hover { background: var(--bg); }
+.seg [aria-pressed="true"], .seg [aria-current="page"] { background: var(--head); color: var(--white); }
+.seg--links { margin-top: 0; }
+
+.adm .cell-actions .btn-small { margin-bottom: 4px; }
+.adm-people td:nth-child(5) { white-space: nowrap; }
+.assign select { width: 100%; max-width: 320px; min-height: 44px; padding: 8px 10px; font: inherit; font-size: 15px; color: var(--ink); background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); }
+.assign select[aria-invalid="true"] { border-color: var(--alert); }
+.assign-error { margin-top: 6px; font-size: 14px; line-height: 1.45; color: var(--alert); }
+.assign-error[hidden] { display: none; }
+.assign th { width: 22% !important; }
+
+.adm-course-actions { display: grid; gap: 10px; }
+.my-course.is-hidden { border-left-color: var(--line); }
+.course-state { color: var(--head-2); }
+.course-state.is-off { color: var(--ink-soft); }
+
+.prefix-list .pick { grid-template-columns: minmax(0, 1fr) 220px 150px; }
+.prefix-input { width: 140px; text-align: left; }
+.pick__err { grid-column: 1 / -1; margin-top: 0; }
+.settings-grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 16px; }
+.settings .settings-grid .form-field + .form-field { margin-top: 0; }
+.settings-field--one { max-width: 420px; }
+.assign th, .assign td { vertical-align: middle; }
+/* переключатель кабинетов у сотрудника с несколькими ролями (в тёмной полосе заголовка) */
+.role-switch { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 10px; font-size: 14px; color: rgba(255,255,255,0.8); }
+.role-switch__item { display: inline-flex; align-items: center; min-height: 36px; padding: 4px 12px; font: inherit; font-weight: 600; color: var(--white); background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.4); border-radius: var(--radius); cursor: pointer; }
+button.role-switch__item:hover { border-color: var(--accent); background: rgba(255,255,255,0.16); }
+.role-switch__item[aria-current="true"] { background: var(--white); color: var(--head); border-color: var(--white); cursor: default; }
+@media (max-width: 1000px) { .role-switch__item { min-height: 44px; } }
+html[class*="a11y-scheme-"] .role-switch__item[aria-current="true"] { text-decoration: underline !important; }
+/* выбор слушателя в полоске «Смотреть как» нужен только в роли слушателя */
+.view-as__student[hidden] { display: none; }
+/* роли: на широком экране — кнопки, на телефоне — список (четыре кнопки в строку не помещаются) */
+.view-as__rolepick { display: none; }
+@media (max-width: 600px) {
+    .view-as .container { flex-wrap: wrap; gap: 4px 8px; }
+    .view-as__roles { width: auto; flex: 1 1 160px; min-width: 0; }
+    .view-as__role { display: none; }
+    .view-as__rolepick { display: block; width: 100%; }
+    .view-as__rolepick select { width: 100%; max-width: 220px; min-height: 44px; font-weight: 600; }
+    .view-as__tools { width: auto; flex: 1 1 auto; justify-content: flex-end; flex-wrap: nowrap; gap: 8px; }
+    .view-as__student { margin-right: auto; }
+    .view-as__student select { max-width: 150px; }
+}
+.settings textarea { width: 100%; min-height: 84px; padding: 10px 12px; font: inherit; font-size: 15px; line-height: 1.45; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius); resize: vertical; }
+.settings .form-field + .form-field { margin-top: 14px; }
+.settings .table-note { margin-top: 12px; }
+.journal-filter select, .period select { min-height: 46px; padding: 8px 12px; font: inherit; font-size: 15px; color: var(--ink); background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); }
+
+/* окна админ-панели: поля в две колонки, выбор слушателей, логин и пароль */
+.modal__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
+.modal__grid--tight { margin-top: 14px; max-width: 320px; grid-template-columns: minmax(0, 1fr); }
+.modal__field--full { grid-column: 1 / -1; }
+.modal__field .req { color: var(--alert); }
+.modal__field .field-hint { font-weight: 400; }
+.modal__field select { width: 100%; min-height: 48px; padding: 10px 12px; font: inherit; font-size: 16px; font-weight: 400; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius); }
+.modal__field input[aria-invalid="true"] { border-color: var(--alert); }
+.modal__error[hidden] { display: none; }
+.modal__body .field-hint { margin-top: 10px; }
+.modal__body .check-list { margin-top: 14px; }
+.roles-pick { border: 0; }
+.roles-pick legend { margin-bottom: 4px; font-size: 14px; font-weight: 700; color: var(--head); }
+
+.people-pick-wrap { border: 0; }
+.people-pick-wrap legend { margin-bottom: 6px; font-size: 14px; font-weight: 700; color: var(--head); }
+.people-pick {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 16px;
+    max-height: 300px;
+    overflow-y: auto;
+    padding: 4px 12px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+}
+.people-pick label { display: flex; align-items: center; gap: 10px; min-height: 48px; font-size: 15px; line-height: 1.35; cursor: pointer; }
+.people-pick input { width: 18px; height: 18px; flex-shrink: 0; accent-color: var(--head-2); }
+
+.cred-table .cred-pass { font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: .04em; color: var(--head); white-space: nowrap; }
+.mini-table__wide { width: auto !important; font-weight: 400 !important; color: var(--ink-soft); }
+.mini-table td + td { padding-left: 16px; }
+.mini-table th { padding-right: 12px; }
+.letter { margin-bottom: 12px; padding: 12px 14px; background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius); }
+.letter__to { font-size: 13px; color: var(--ink-soft); }
+.letter__text { margin-top: 6px; white-space: pre-line; font-size: 15px; }
+
+/* лист с логином и паролем: на экране не виден, печатается отдельно */
+.print-slip { display: none; }
+
+@media (max-width: 768px) {
+    .login-demo__note { font-size: 12.5px; }
+    .adm-bar .btn { width: 100%; text-align: center; justify-content: center; }
+    .adm-bar .file-btn { display: block; }
+    .seg { display: flex; }
+    .seg > * { flex: 1 1 auto; justify-content: center; text-align: center; }
+    .modal__grid { grid-template-columns: minmax(0, 1fr); }
+    .modal__grid--tight { max-width: none; }
+    .people-pick { grid-template-columns: minmax(0, 1fr); }
+    .prefix-list .pick { grid-template-columns: minmax(0, 1fr) auto; }
+    .prefix-list .pick__have { grid-column: 1 / -1; }
+    .settings-grid--2 { grid-template-columns: minmax(0, 1fr); }
+    .assign select { max-width: none; }
+    .assign th { width: auto !important; }
+    .stat__bar { width: 80px; }
+    .adm-people td:nth-child(5) { white-space: normal; }
+}
+
+/* ===================== Печать: только лист протокола ===================== */
+@page { size: A4; margin: 18mm 16mm 18mm 25mm; }
+
+@media print {
+    /* служебные подсказки экрана на листе не печатаются (ТЗ, разд. 5: протокол для подписи) */
+    .view-as, .utility-bar, .site-header, .site-footer, .a11y-panel, .page-hero, .doc-tools, #modalRoot,
+    .page-lead, .doc-note, .screen-only, .skip-link, .toast { display: none !important; }
+    /* лист с логином и паролем: печатается только он */
+    html.is-printing-slip body > * { display: none !important; }
+    html.is-printing-slip body > #printSlip { display: block !important; }
+    .slip { margin-bottom: 14mm; padding: 8mm 10mm; border: 1px dashed #000; font-family: "Times New Roman", Times, serif; font-size: 12pt; line-height: 1.45; color: #000; break-inside: avoid; page-break-inside: avoid; }
+    .slip__org { text-align: center; font-size: 10.5pt; }
+    .slip__title { margin: 10px 0; font-family: inherit; font-size: 14pt; text-align: center; letter-spacing: 0; }
+    .slip__facts { margin-bottom: 8px; border-collapse: collapse; }
+    .slip__facts th { padding: 2px 16px 2px 0; text-align: left; font-weight: 400; }
+    .slip__facts td { padding: 2px 0; }
+    .slip p + p { margin-top: 4px; }
+    html, body { background: #fff !important; }
+    html.a11y-size-1 body, html.a11y-size-2 body { zoom: 1; }
+    .site-content { min-height: 0; }
+    .page-body--portal { padding: 0; }
+    .container { max-width: none; padding: 0; }
+    .sheet { max-width: none; margin: 0; padding: 0; border: 0; font-size: 12pt; }
+    .sheet__answers { font-size: 10.5pt; }
+    .sheet--appendix { break-before: page; page-break-before: always; overflow: visible; }
+    /* ширина листа A4 в печати меньше 768 px — правило телефона для подписей строк здесь не нужно */
+    .sheet__facts th { width: 170px; }
+    .sheet__table tr, .sheet__sign { break-inside: avoid; page-break-inside: avoid; }
+    .sheet__table thead { display: table-header-group; }
+}
+
+/* ===================== Шапка: строка о демо под названием ===================== */
+.logo-note { margin-top: 2px; font-size: 13px; font-weight: 500; line-height: 1.3; color: rgba(255,255,255,0.8); }
+@media (max-width: 900px) {
+    .logo-note { font-size: 12px; }
+}
+
+/* ===================== Отчёты: выгрузки ===================== */
+.adm-exports p { max-width: 820px; }
+.adm-exports .period { margin: 8px 0 4px; }
+.adm-exports .field-hint { margin-top: 8px; max-width: 820px; }
+
+/* Протокол на телефоне: длинные слова в таблице переносятся, страница не уезжает вбок */
+@media (max-width: 480px) {
+    .sheet__table th, .sheet__table td { overflow-wrap: anywhere; hyphens: auto; }
+}
