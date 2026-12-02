@@ -15,6 +15,10 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<!-- Скрипты анимации — первыми: на медленном телефоне они шли после фото первого экрана, не успевали к запасному показу, и страница оставалась без анимации до обновления (02.12) -->
+<link rel="preload" as="script" href="../lib/gsap.min.js">
+<link rel="preload" as="script" href="../lib/ScrollTrigger.min.js">
+<link rel="preload" as="script" href="../vhnzzk/script.js">
 <link rel="stylesheet" href="../lib/fonts.css">
 <link rel="preload" as="font" type="font/woff2" href="../lib/fonts/CormorantGaramond-normal-500-cyrillic-dc67de.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="../lib/fonts/GolosText-normal-400-cyrillic-465785.woff2" crossorigin>
@@ -98,7 +102,8 @@
   var r = document.documentElement;
   if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   r.classList.add('js-anim');
-  setTimeout(function () { if (!r.classList.contains('cine-live')) r.classList.add('no-motion'); }, 3000);
+  // Запасной показ без анимации — только если скрипты так и не пришли (было 3 с: на медленном интернете они приходили позже)
+  setTimeout(function () { if (!r.classList.contains('cine-live')) r.classList.add('no-motion'); }, 8000);
 })();
 </script>
 <script src="../lib/gsap.min.js" defer></script>
