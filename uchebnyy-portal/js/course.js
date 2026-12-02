@@ -170,10 +170,13 @@
     }
 
     function lectureRow(c, l) {
-        var read = isRead(c.id, l.id), n = lectureNo(c, l.id);
+        var read = isRead(c.id, l.id), n = lectureNo(c, l.id), lock = lockedBy(c, l.id);
+        var title = '<span class="lec__title"><span class="lec__no">Лекция ' + n + '.</span> ' + esc(l.title) + '</span>';
+        if (lock) {
+            return '<li><span class="lec is-locked">' + L.stateIcon('lock', 'Закрыта') + title + '<span class="lec__side">после лекции ' + lectureNo(c, lock.id) + '</span></span></li>';
+        }
         return '<li><a class="lec' + (read ? ' is-read' : '') + '" href="#/lecture/' + c.id + '/' + l.id + '">' +
-            L.stateIcon(read ? 'done' : 'empty', read ? 'Изучена' : 'Не изучена') +
-            '<span class="lec__title"><span class="lec__no">Лекция ' + n + '.</span> ' + esc(l.title) + '</span>' +
+            L.stateIcon(read ? 'done' : 'empty', read ? 'Изучена' : 'Не изучена') + title +
             '<span class="lec__side">' + (blocks(c.id, l.id).length ? '≈ ' + minutes(c.id, l.id) + ' мин' : '') + '</span></a></li>';
     }
 
@@ -293,6 +296,80 @@
 
     /* ------------------------------------------------------------------ лекция */
 
+    /* Короткая лекция, которая целиком видна на экране, не отмечается в ту же секунду, как открылась */
+    var STAY_MS = 5000;
+    var NBSP = ' ';
+    /* Страница должна постоять на месте, прежде чем низ лекции засчитается: см. lectureStep */
+    var STILL_MS = 800;
+    var track = { key: null, last: 0, unsaved: 0, movedAt: 0 };
+    /* какая лекция сейчас на экране: undefined — страницу только что загрузили, null — слушатель перешёл на другой экран */
+    var shownKey;
+    window.addEventListener('hashchange', function () { shownKey = null; });
+
+    /* Настройки лекций — у преподавателя, вкладка «Экзамен». У курса, сохранённого до появления настроек, их нет: действуют значения по умолчанию */
+    function minMs(c) { return (parseInt(L.cfg(c.id).lectureMinutes, 10) || 0) * L.MIN; }
+
+    /* Порядок «строго по порядку»: лекция закрыта, пока не изучена предыдущая; изученная остаётся открытой.
+       Возвращает лекцию, после которой откроется эта, или null, если лекция открыта */
+    function lockedBy(c, lectureId) {
+        if (L.cfg(c.id).lectureOrder !== 'strict' || isRead(c.id, lectureId)) { return null; }
+        var i = lectureNo(c, lectureId) - 1;
+        return i > 0 && !isRead(c.id, c.lectures[i - 1].id) ? c.lectures[i - 1] : null;
+    }
+
+    /* Что известно о чтении лекции: сколько времени слушатель провёл на странице и долистал ли текст до конца */
+    function seen(k, create) {
+        if (!L.state.lectureSeen) { L.state.lectureSeen = {}; }
+        if (!L.state.lectureSeen[k] && create) { L.state.lectureSeen[k] = { ms: 0, end: false }; }
+        return L.state.lectureSeen[k] || { ms: 0, end: false };
+    }
+
+    /* «не меньше 5 минут» */
+    function minWord(ms) {
+        var m = Math.round(ms / L.MIN);
+        return m + NBSP + L.plural(m, 'минуты', 'минут', 'минут');
+    }
+
+    /* «через 3 минуты», «через 40 секунд» */
+    function inTime(ms) {
+        if (ms >= L.MIN) {
+            var m = Math.ceil(ms / L.MIN);
+            return m + NBSP + L.plural(m, 'минуту', 'минуты', 'минут');
+        }
+        var s = Math.max(1, Math.ceil(ms / 1000));
+        return s + NBSP + L.plural(s, 'секунду', 'секунды', 'секунд');
+    }
+
+    /* Строка под заголовком: как лекция станет изученной */
+    function ruleText(c) {
+        var min = minMs(c);
+        return 'Лекция отметится изученной сама, когда вы дочитаете её до конца' + (min ? ' и проведёте на ней не меньше ' + minWord(min) : '') + '.';
+    }
+
+    /* Строка внизу лекции: чего не хватает, чтобы она отметилась */
+    function waitText(c, sn) {
+        var min = minMs(c);
+        var need = min ? 'преподаватель задал на неё не меньше ' + minWord(min) : '';
+        if (!sn.end) { return 'Дочитайте лекцию до конца.' + (need ? ' П' + need.slice(1) + '.' : ''); }
+        return 'Лекция отметится изученной через ' + inTime(Math.max(min, STAY_MS) - sn.ms) + (need ? ': ' + need : '') + '.';
+    }
+
+    /* Бледная подпись по диагонали поверх текста: чей это экземпляр и когда открыт (ФИО и под ним дата).
+       Плитка повторяется на всю высоту лекции; на телефоне ФИО помещается в колонку целиком */
+    function markStyle(name, date) {
+        var len = Math.max(name.length, date.length) * 8.4;
+        var w = Math.max(220, Math.round(len * 0.91) + 70), h = Math.round(len * 0.41) + 80;
+        function label(x, y) {
+            return '<g transform="rotate(-24 ' + x + ' ' + y + ')"><text x="' + x + '" y="' + (y - 4) + '">' + esc(name) + '</text>' +
+                '<text x="' + x + '" y="' + (y + 15) + '">' + esc(date) + '</text></g>';
+        }
+        var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + (h * 2) + '">' +
+            '<g font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" text-anchor="middle" fill="#0A2440" fill-opacity="0.12">' +
+            label(w / 2, h / 2) + label(0, h * 1.5) + label(w, h * 1.5) + '</g></svg>';
+        var data = encodeURIComponent(svg).replace(/[!'()*]/g, function (ch) { return '%' + ch.charCodeAt(0).toString(16).toUpperCase(); });
+        return 'background-image:url(&quot;data:image/svg+xml,' + data + '&quot;) !important';
+    }
+
     function markRead(c, lectureId, how) {
         if (isRead(c.id, lectureId)) { return false; }
         var before = L.examStatus(L.state.studentId, c.id, Date.now()).state;
@@ -332,13 +409,33 @@
         var c = L.course(p[0]), l = c ? L.byId(c.lectures, p[1]) : null;
         if (!c || !l || !L.canStudy(L.state.studentId, c.id)) { location.hash = '#/courses'; return; }
         var now = Date.now(), n = lectureNo(c, l.id), list = blocks(c.id, l.id);
-        var st = L.examStatus(L.state.studentId, c.id, now);
-        var read = isRead(c.id, l.id), how = L.state.readHow[key(c.id) + '|' + l.id];
-        var posKey = key(c.id) + '|' + l.id, pos = L.state.lecturePos[posKey] || 0;
-        if (L.state.lastLecture[key(c.id)] !== l.id) { L.state.lastLecture[key(c.id)] = l.id; L.save(); }
+        var sec = L.byId(c.lectureSections, l.section);
+        var secSpan = sec ? '<span>' + esc(L.sectionName(sec.title, c.lectureSections.indexOf(sec))) + '</span>' : '';
+        var top = L.hero(c.code + '. Лекция ' + n, { crumbs: [{ text: 'Мои курсы', href: '#/courses' }, { text: c.code, href: '#/course/' + c.id }, { text: 'Лекция ' + n }] }) +
+            '<section class="page-body page-body--portal"><div class="container">';
         /* вернётся к разделам — папка этой лекции будет открыта */
         openFolders[c.id + '|' + l.section] = true;
         L.setTitle('Лекция ' + n + '. ' + c.code);
+
+        /* порядок «строго по порядку»: закрытая лекция говорит, после какой откроется, и ведёт к той, что открыта сейчас */
+        var lock = lockedBy(c, l.id);
+        if (lock) {
+            var first = c.lectures.filter(function (x) { return !isRead(c.id, x.id); })[0];
+            app.innerHTML = top + '<article class="lecture">' +
+                '<h2 class="lecture__title">' + esc(l.title) + '</h2>' +
+                '<p class="lecture__meta">' + secSpan + '<span>закрыта</span></p>' +
+                '<div class="exam-wait lecture__locked"><p class="exam-wait__when">Лекция откроется после лекции ' + lectureNo(c, lock.id) + '</p>' +
+                '<p class="exam-wait__left">Лекции этого курса изучают по порядку</p></div>' +
+                '<p class="lecture__next">Дальше: <a class="text-link" href="#/lecture/' + c.id + '/' + first.id + '">лекция ' + lectureNo(c, first.id) + '. ' + esc(first.title) + '</a></p>' +
+                '<p class="lecture__next"><a class="text-link" href="#/course/' + c.id + '">К разделам курса</a></p>' +
+                '</article></div></section>';
+            return;
+        }
+
+        var st = L.examStatus(L.state.studentId, c.id, now);
+        var read = isRead(c.id, l.id);
+        var posKey = key(c.id) + '|' + l.id, pos = L.state.lecturePos[posKey] || 0;
+        if (L.state.lastLecture[key(c.id)] !== l.id) { L.state.lastLecture[key(c.id)] = l.id; L.save(); }
 
         var heads = [], body = '', inList = false, h = 0;
         list.forEach(function (b) {
@@ -348,26 +445,37 @@
             else { body += '<p>' + esc(b[1]) + '</p>'; }
         });
         if (inList) { body += '</ul>'; }
-        var sec = L.byId(c.lectureSections, l.section);
+        var mark = '<div class="lecture__mark" aria-hidden="true" style="' + markStyle(L.student(L.state.studentId).fio, L.fmtDate(now)) + '"></div>';
 
-        app.innerHTML = L.hero(c.code + '. Лекция ' + n, { crumbs: [{ text: 'Мои курсы', href: '#/courses' }, { text: c.code, href: '#/course/' + c.id }, { text: 'Лекция ' + n }] }) +
-            '<section class="page-body page-body--portal"><div class="container">' +
-            '<article class="lecture" data-lecture="' + esc(posKey) + '">' +
+        /* data-track — лекция ещё не изучена и её текст на странице: за ней следит lectureStep */
+        app.innerHTML = top +
+            '<article class="lecture lecture--guard" data-lecture="' + esc(posKey) + '"' +
+            (!read && list.length ? ' data-track data-course="' + esc(c.id) + '" data-lecture-id="' + esc(l.id) + '"' : '') + '>' +
+            '<p class="lecture__noprint">Печать лекции недоступна. Материалы курса открываются только на сайте учебного центра.</p>' +
             '<h2 class="lecture__title">' + esc(l.title) + '</h2>' +
-            '<p class="lecture__meta">' + (sec ? '<span>' + esc(L.sectionName(sec.title, c.lectureSections.indexOf(sec))) + '</span>' : '') + '<span>≈ ' + minutes(c.id, l.id) + ' мин чтения</span>' +
-            '<span class="lecture__status' + (read ? ' is-read' : '') + '">' + (read ? CHECK + (how === 'download' ? 'изучена: файл скачан' : 'изучена') : 'не изучена') + '</span></p>' +
+            '<p class="lecture__meta">' + secSpan + '<span>≈ ' + minutes(c.id, l.id) + ' мин чтения</span>' +
+            '<span class="lecture__status' + (read ? ' is-read' : '') + '">' + (read ? CHECK + 'изучена' : 'не изучена') + '</span></p>' +
+            '<p class="lecture__note">Материалы курса открываются только на сайте центра: скачать и распечатать лекцию нельзя.' + (read ? '' : ' ' + ruleText(c)) + '</p>' +
             (!read && pos > 0.08 && pos < 0.95 ? '<p class="lecture__resume"><span>Вы остановились на этой лекции.</span> <button type="button" class="btn-small" data-lec="resume">Продолжить с того же места</button></p>' : '') +
             (heads.length > 1 ? '<nav class="lecture-toc" aria-label="Содержание лекции"><p>Содержание</p><ol>' + heads.map(function (t, i) {
                 return '<li><button type="button" data-lec="jump" data-target="lh' + (i + 1) + '">' + esc(t) + '</button></li>';
             }).join('') + '</ol></nav>' : '') +
-            '<div class="lecture__text">' + (list.length ? body : '<p>Текст лекции загружается…</p>') + '</div>' +
+            '<div class="lecture__text">' + (list.length ? body + mark : '<p>Текст лекции загружается…</p>') + '</div>' +
             '<div class="lecture__done">' +
             (read ? '<p class="lecture__read">' + CHECK + '<span>Лекция изучена</span></p>'
-                : '<button type="button" class="btn btn-primary" data-lec="read" data-course="' + c.id + '" data-lecture-id="' + l.id + '">Прочитано</button>') +
-            '<button type="button" class="btn btn-secondary" data-lec="download" data-course="' + c.id + '" data-lecture-id="' + l.id + '">Скачать лекцию (.docx)</button>' +
+                : '<p class="lecture__wait">' + waitText(c, seen(posKey)) + '</p>') +
             '</div>' +
-            (read ? afterRead(c, l, st, now) : '<p class="lecture__hint">Лекция считается изученной, когда вы нажали «Прочитано» или скачали файл.</p>') +
+            (read ? afterRead(c, l, st, now) : '') +
             '</article></div></section>';
+        /* Лекцию открыли с другого экрана (или сменили слушателя): начинаем с её начала сразу, без плавной прокрутки.
+           Иначе окно ещё стоит там, где было на прошлой странице, и низ новой лекции засчитался бы сам.
+           После перезагрузки страницы место, где слушатель читал, остаётся как было */
+        if (shownKey !== posKey) {
+            if (shownKey !== undefined) {
+                try { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); } catch (e) { window.scrollTo(0, 0); }
+            }
+            shownKey = posKey;
+        }
     };
 
     function articleMetrics() {
@@ -378,10 +486,67 @@
         return { art: art, top: rect.top + window.pageYOffset, total: total };
     }
 
+    /* Низ текста лекции уже в окне (или выше него): слушатель долистал до конца. Для лекции, которая целиком помещается на экран, это верно сразу */
+    function endReached(art) {
+        var vh = window.innerHeight || document.documentElement.clientHeight;
+        if (art.querySelector('.lecture__done').getBoundingClientRect().top <= vh) { return true; }
+        return window.pageYOffset + vh >= document.documentElement.scrollHeight - 2;
+    }
+
+    /* Лекция отметилась сама: перерисовываем страницу, оставляя перед глазами то же место, и коротко подтверждаем */
+    function finishLecture(art, c, lectureId, k) {
+        var y = art.querySelector('.lecture__done').getBoundingClientRect().top;
+        delete L.state.lecturePos[k];
+        delete L.state.lectureSeen[k];
+        track.unsaved = 0;
+        if (!markRead(c, lectureId, 'auto')) { L.save(); }
+        L.render();
+        var done = app.querySelector('.lecture__done');
+        if (done) { window.scrollBy(0, done.getBoundingClientRect().top - y); }
+        var left = L.examStatus(L.state.studentId, c.id, Date.now()).unread.length;
+        L.toast('<strong>Лекция ' + lectureNo(c, lectureId) + ' изучена.</strong>' + (left ? '' : ' Все лекции курса изучены.'));
+    }
+
+    /* Раз в секунду и при прокрутке: считаем время на открытой лекции и смотрим, долистал ли слушатель до конца.
+       Оба условия выполнены — лекция отмечается изученной без кнопки */
+    function lectureStep() {
+        var art = app.querySelector('.lecture[data-track]');
+        if (!art) {
+            if (track.unsaved) { track.unsaved = 0; L.save(); }
+            track.key = null;
+            return;
+        }
+        var k = art.getAttribute('data-lecture'), c = L.course(art.getAttribute('data-course'));
+        if (!c) { return; }
+        var now = Date.now(), sn = seen(k, true);
+        if (track.key !== k) { track.key = k; track.last = now; track.movedAt = now; }
+        /* время идёт, пока страница на экране: свёрнутое окно, другая вкладка и сон компьютера не считаются */
+        var add = document.hidden ? 0 : Math.max(0, Math.min(now - track.last, 2000));
+        track.last = now;
+        sn.ms += add;
+        track.unsaved += add;
+        /* низ засчитывается, когда страница стоит на месте: при переходе с прокрученной страницы окно ещё плавно
+           возвращается наверх, и низ новой лекции на миг оказывается в окне сам */
+        var endNow = !sn.end && !document.hidden && now - track.movedAt >= STILL_MS && endReached(art);
+        if (endNow) { sn.end = true; }
+        if (sn.end && sn.ms >= Math.max(minMs(c), STAY_MS) && !L.modalOpen()) {
+            finishLecture(art, c, art.getAttribute('data-lecture-id'), k);
+            return;
+        }
+        var wait = art.querySelector('.lecture__wait'), text = waitText(c, sn);
+        if (wait && wait.textContent !== text) { wait.textContent = text; }
+        if (endNow || track.unsaved >= 10000) { track.unsaved = 0; L.save(); }
+    }
+
+    setInterval(lectureStep, 1000);
+    window.addEventListener('pagehide', function () { if (track.unsaved) { track.unsaved = 0; L.save(); } });
+
     window.addEventListener('scroll', function () {
+        track.movedAt = Date.now();
         if (posTimer) { return; }
         posTimer = setTimeout(function () {
             posTimer = null;
+            lectureStep();
             var m = articleMetrics();
             if (!m || m.total <= 200) { return; }
             var pos = Math.max(0, Math.min(1, (window.pageYOffset - m.top) / m.total));
@@ -397,36 +562,31 @@
         if (action === 'jump') {
             var target = document.getElementById(el.getAttribute('data-target'));
             if (target) { target.scrollIntoView({ block: 'start' }); target.setAttribute('tabindex', '-1'); target.focus({ preventScroll: true }); }
-            return;
-        }
-        if (action === 'resume') {
+        } else if (action === 'resume') {
             m = articleMetrics();
             if (m) { window.scrollTo(0, m.top + (L.state.lecturePos[m.art.getAttribute('data-lecture')] || 0) * m.total); }
             el.parentNode.hidden = true;
-            return;
         }
-        var c = L.course(el.getAttribute('data-course')), lid = el.getAttribute('data-lecture-id');
-        var l = c ? L.byId(c.lectures, lid) : null;
-        if (!l) { return; }
-        if (action === 'read') {
-            markRead(c, lid, 'button');
-            delete L.state.lecturePos[key(c.id) + '|' + lid];
-            L.save();
-            var y = window.pageYOffset;
-            L.render();
-            window.scrollTo(0, y);
-            var done = app.querySelector('.lecture__read');
-            if (done) { done.setAttribute('tabindex', '-1'); done.focus({ preventScroll: true }); }
-        } else if (action === 'download') {
-            var n = lectureNo(c, lid);
-            var name = (c.code + '. Лекция ' + n + '. ' + l.title).replace(/[\\\/:*?"<>|]/g, ' ').replace(/\s+/g, ' ').trim();
-            if (name.length > 120) { name = name.slice(0, 121).replace(/\s+\S*$/, '').replace(/[\s.,;:—-]+$/, ''); }
-            window.LMS_FILES.download(window.LMS_FILES.docx('Лекция ' + n + '. ' + l.title, blocks(c.id, lid)), name + '.docx');
-            if (markRead(c, lid, 'download')) {
-                var y2 = window.pageYOffset;
-                L.render();
-                window.scrollTo(0, y2);
-            }
+    });
+
+    /* Материалы курса открываются только на сайте: текст лекции нельзя выделить, скопировать и перетащить, у него нет меню «Сохранить» */
+    ['copy', 'cut', 'contextmenu', 'dragstart', 'selectstart'].forEach(function (type) {
+        app.addEventListener(type, function (e) {
+            var t = e.target && e.target.nodeType === 1 ? e.target : (e.target ? e.target.parentNode : null);
+            if (t && t.closest && t.closest('.lecture--guard .lecture__text')) { e.preventDefault(); return; }
+            /* выделение начато выше текста (с заголовка) и захватывает лекцию — копирование тоже закрыто */
+            var text = type === 'copy' || type === 'cut' ? app.querySelector('.lecture--guard .lecture__text') : null;
+            var sel = text && window.getSelection ? window.getSelection() : null;
+            if (sel && sel.rangeCount && !sel.isCollapsed && sel.containsNode(text, true)) { e.preventDefault(); }
+        });
+    });
+
+    /* Ctrl+S и Ctrl+P на странице лекции: вместо сохранения и печати — короткое объяснение. Печать из меню браузера закрыта в css (@media print) */
+    document.addEventListener('keydown', function (e) {
+        if (!(e.ctrlKey || e.metaKey) || e.altKey || !app.querySelector('.lecture--guard')) { return; }
+        if (e.code === 'KeyS' || e.code === 'KeyP') {
+            e.preventDefault();
+            L.toast('Лекция открывается только на сайте центра: сохранить и распечатать её нельзя.');
         }
     });
 

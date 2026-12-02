@@ -572,6 +572,7 @@ window.LMS = (function () {
             readHow: {},
             lastLecture: {},
             lecturePos: {},
+            lectureSeen: {},
             extraAttempts: {},
             bank: {},
             examConfig: {},
@@ -605,7 +606,10 @@ window.LMS = (function () {
                 passPercent: c.exam.passPercent,
                 sectionPassPercent: 100,
                 shuffleQuestions: false,
-                shuffleOptions: false
+                shuffleOptions: false,
+                /* лекции: порядок (any — в любом порядке, strict — строго по порядку) и минимальное время на лекции, мин (0 — нет) */
+                lectureOrder: 'any',
+                lectureMinutes: 0
             };
         });
         DATA.enrollments.forEach(function (e) {

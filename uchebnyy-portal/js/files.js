@@ -1,5 +1,5 @@
 /* Файлы без сторонних библиотек:
-   - запись .xlsx и .docx (zip без сжатия + XML);
+   - запись .xlsx (zip без сжатия + XML);
    - чтение .xlsx (zip, в том числе сжатый — через DecompressionStream браузера);
    - разбор банка вопросов Moodle XML и таблицы Excel по шаблону. */
 window.LMS_FILES = (function () {
@@ -154,49 +154,6 @@ window.LMS_FILES = (function () {
                 pane + cols + '<sheetData>' + body + '</sheetData></worksheet>' }
         ];
         return new Blob([F.zip(files)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-    };
-
-    /* ------------------------------------------------------------------ .docx: запись (лекция для скачивания) */
-
-    /* blocks: [['h', текст] | ['p', текст] | ['li', текст]] */
-    F.docx = function (title, blocks) {
-        function par(text, o) {
-            o = o || {};
-            return '<w:p><w:pPr>' + (o.center ? '<w:jc w:val="center"/>' : '<w:jc w:val="both"/>') +
-                '<w:spacing w:before="' + (o.before || 0) + '" w:after="' + (o.after === undefined ? 120 : o.after) + '" w:line="300" w:lineRule="auto"/>' +
-                (o.indent ? '<w:ind w:left="567" w:hanging="283"/>' : (o.first ? '<w:ind w:firstLine="567"/>' : '')) + '</w:pPr>' +
-                '<w:r><w:rPr>' + (o.bold ? '<w:b/>' : '') + '<w:sz w:val="' + (o.size || 26) + '"/><w:szCs w:val="' + (o.size || 26) + '"/></w:rPr>' +
-                '<w:t xml:space="preserve">' + xml(text) + '</w:t></w:r></w:p>';
-        }
-        var body = par(title, { bold: true, center: true, size: 28, after: 240 });
-        blocks.forEach(function (b) {
-            if (b[0] === 'h') { body += par(b[1], { bold: true, before: 200 }); }
-            else if (b[0] === 'li') { body += par('– ' + b[1], { indent: true, after: 60 }); }
-            else { body += par(b[1], { first: true }); }
-        });
-        var head = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
-        var files = [
-            { name: '[Content_Types].xml', text: head + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
-                '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
-                '<Default Extension="xml" ContentType="application/xml"/>' +
-                '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>' +
-                '<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>' +
-                '</Types>' },
-            { name: '_rels/.rels', text: head + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
-                '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>' +
-                '</Relationships>' },
-            { name: 'word/_rels/document.xml.rels', text: head + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
-                '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' +
-                '</Relationships>' },
-            { name: 'word/styles.xml', text: head + '<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">' +
-                '<w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/>' +
-                '<w:sz w:val="26"/><w:szCs w:val="26"/><w:lang w:val="ru-RU"/></w:rPr></w:rPrDefault></w:docDefaults>' +
-                '<w:style w:type="paragraph" w:default="1" w:styleId="a"><w:name w:val="Normal"/></w:style></w:styles>' },
-            { name: 'word/document.xml', text: head + '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>' + body +
-                '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="850" w:bottom="1134" w:left="1701" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr>' +
-                '</w:body></w:document>' }
-        ];
-        return new Blob([F.zip(files)], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
     };
 
     F.download = function (blob, filename) {

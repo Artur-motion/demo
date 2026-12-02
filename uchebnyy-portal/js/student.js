@@ -13,10 +13,10 @@
     L.lecturesHint = function (st) {
         var n = st.unread.length;
         if (n <= 3) {
-            return 'Отметьте ' + (n === 1 ? 'лекцию ' : 'лекции ') +
+            return 'Изучите ' + (n === 1 ? 'лекцию ' : 'лекции ') +
                 (n === 1 ? st.unread[0] : st.unread.slice(0, -1).join(', ') + ' и ' + st.unread[n - 1]);
         }
-        return 'Осталось отметить ' + n + ' ' + L.plural(n, 'лекцию', 'лекции', 'лекций') + ' из ' + st.lecturesTotal;
+        return 'Осталось изучить ' + n + ' ' + L.plural(n, 'лекцию', 'лекции', 'лекций') + ' из ' + st.lecturesTotal;
     };
 
     /* Номер протокола слушателю не показываем: по ТЗ (разд. 9) он есть только в протоколе экзаменатора */
@@ -74,7 +74,7 @@
                 return '<div class="exam-wait"><p class="exam-wait__when">Экзамен откроется ' + L.fmtDayAt(st.opensAt) + '</p>' +
                     '<p class="exam-wait__left">через <span data-until="' + st.opensAt + '">' + L.fmtLeft(st.opensAt - now) + '</span></p></div>';
             case 'lectures':
-                return '<div class="exam-wait"><p class="exam-wait__when">Экзамен откроется, когда будут отмечены все лекции</p>' +
+                return '<div class="exam-wait"><p class="exam-wait__when">Экзамен откроется, когда будут изучены все лекции</p>' +
                     '<p class="exam-wait__left">' + L.lecturesHint(st) + '</p></div>';
             case 'passed':
                 return '<a class="btn btn-secondary" href="#/protocol/' + st.last.id + '">Открыть протокол</a>';

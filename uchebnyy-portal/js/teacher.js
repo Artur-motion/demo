@@ -16,8 +16,9 @@
         { id: 'practice', text: 'Практические занятия' },
         { id: 'stats', text: 'Статистика' }
     ];
+    var LECTURE_MINUTES = [5, 10, 20, 30];
     var LEAD = {
-        exam: 'Сколько времени, попыток и вопросов получает слушатель на экзамене.',
+        exam: 'Сколько времени, попыток и вопросов получает слушатель на экзамене. Здесь же — порядок лекций и время на них.',
         training: 'Тренировка перед экзаменом: все вопросы курса с пояснениями, без оценки и протокола.',
         sections: 'Короткие тесты внутри разделов: самопроверка после лекций и тесты практических занятий.',
         bank: 'Вопросы курса по разделам. Из этого банка берут вопросы экзамен и все тесты.',
@@ -90,9 +91,24 @@
             '</div>' + saveState();
     }
 
-    function saveState(note) {
-        return '<p class="save-state" id="saveState" role="status">' + (savedAt ? '<strong>Сохранено в ' + L.fmtTime(savedAt) + '.</strong> ' : 'Изменения сохраняются сразу. ') +
+    function saveState(note, id) {
+        return '<p class="save-state" id="' + (id || 'saveState') + '" role="status">' + (savedAt ? '<strong>Сохранено в ' + L.fmtTime(savedAt) + '.</strong> ' : 'Изменения сохраняются сразу. ') +
             (note === undefined ? 'Новые настройки действуют для новых попыток; начатые идут по прежним.' : note) + '</p>';
+    }
+
+    /* Лекции: в каком порядке слушатель их открывает и сколько времени должен провести на каждой */
+    function lecturesForm(c) {
+        var cfg = L.cfg(c.id), order = cfg.lectureOrder === 'strict' ? 'strict' : 'any', min = parseInt(cfg.lectureMinutes, 10) || 0;
+        function opt(value, text, current) { return '<option value="' + value + '"' + (value === current ? ' selected' : '') + '>' + text + '</option>'; }
+        return '<div class="settings-grid">' +
+            '<div class="form-field"><label for="cfgLecOrder">Порядок лекций</label>' +
+            '<select id="cfgLecOrder" data-cfg="lectureOrder">' + opt('any', 'в любом порядке', order) + opt('strict', 'строго по порядку', order) + '</select>' +
+            '<span class="field-hint">при строгом порядке следующая лекция открывается после предыдущей</span></div>' +
+            '<div class="form-field"><label for="cfgLecMinutes">Минимальное время на лекции</label>' +
+            '<select id="cfgLecMinutes" data-cfg="lectureMinutes">' + opt(0, 'нет', min) +
+            LECTURE_MINUTES.map(function (m) { return opt(m, m + ' минут', min); }).join('') + '</select>' +
+            '<span class="field-hint">раньше лекция изученной не отметится</span></div>' +
+            '</div>' + saveState('Изученные лекции остаются изученными.', 'saveStateLectures');
     }
 
     function picksList(c) {
@@ -119,6 +135,8 @@
         var demo = L.bankDemoNote(c);
         return '<h2 class="block-title block-title--first">Время, попытки, проходной балл</h2><div class="form-card settings">' + settingsForm(c) + '</div>' +
             '<p class="table-note">Экзамен открывается слушателю сам: когда изучены все лекции' + (c.exam.delayHours ? ' и прошло ' + c.exam.delayHours + ' ч после записи на курс' : '') + '.</p>' +
+            '<h2 class="block-title">Лекции: порядок и минимальное время</h2><div class="form-card settings">' + lecturesForm(c) + '</div>' +
+            '<p class="table-note">Лекция отмечается изученной сама, когда слушатель дочитал её до конца и провёл на ней не меньше заданного времени. Скачать и распечатать лекцию слушатель не может.</p>' +
             '<h2 class="block-title">Сколько вопросов брать из каждого раздела</h2>' +
             (demo ? '<div class="notice"><p>' + esc(demo) + '</p></div>' : '') + picksList(c);
     }
@@ -367,7 +385,14 @@
             rerender(t.id);
         } else if (t.hasAttribute('data-cfg')) {
             var key = t.getAttribute('data-cfg'), cfg = L.cfg(c.id);
-            if (t.type === 'checkbox') {
+            if (key === 'lectureOrder') {
+                cfg[key] = t.value === 'strict' ? 'strict' : 'any';
+                logSave('Настройки курса ' + c.code + ' изменены: порядок лекций — ' + (cfg[key] === 'strict' ? 'строго по порядку' : 'в любом порядке'));
+            } else if (key === 'lectureMinutes') {
+                v = parseInt(t.value, 10);
+                cfg[key] = LECTURE_MINUTES.indexOf(v) >= 0 ? v : 0;
+                logSave('Настройки курса ' + c.code + ' изменены: минимальное время на лекции — ' + (cfg[key] ? cfg[key] + ' мин' : 'нет'));
+            } else if (t.type === 'checkbox') {
                 cfg[key] = t.checked;
                 logSave('Настройки курса ' + c.code + ' изменены: ' + ({ shuffleQuestions: 'перемешивание вопросов', shuffleOptions: 'перемешивание вариантов', trainingShowRight: 'верный ответ в учебном тесте' })[key] + ' — ' + (t.checked ? 'включено' : 'выключено'));
             } else {
