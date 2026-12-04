@@ -94,6 +94,47 @@
 .banket-photo { display: block; width: 100%; max-width: 640px; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 13px; margin-bottom: 14px; background: var(--wood, #e9e4da); }
 @media (max-width: 760px) { .banket-photo { margin-bottom: 8px; } }
 
+/* Поминальные трапезы — шесть карточек в оформлении меню «Никольского» (уголки вырезаны из их меню 04.12) */
+.tr-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-bottom: 22px; }
+.tr-menu-title { margin: 0; font-family: var(--serif); font-weight: 600; font-size: 36px; line-height: 1.15; } /* свой класс: общий .gallery-title наклонён на 2° под ленту фото залов */
+@media (max-width: 760px) { .tr-menu-title { font-size: 30px; } }
+.tr-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.tr-card { background: #EBEAE8; border-radius: 4px; padding: 10px; color: #2B2523; box-shadow: 0 1px 0 rgba(43, 37, 35, .06); }
+.tr-frame { --uw: 86px; --uh: 99px; position: relative; height: 100%; padding: 46px 30px calc(var(--uh) + 6px); text-align: center; }
+.tr-frame::before { content: ''; position: absolute; left: 0; right: 0; top: var(--uh); bottom: var(--uh); border-left: 1px solid #54494A; border-right: 1px solid #54494A; }
+.tr-frame::after { content: ''; position: absolute; top: 0; bottom: 0; left: var(--uw); right: var(--uw); border-top: 1px solid #54494A; border-bottom: 1px solid #54494A; }
+.tr-ugol { position: absolute; width: var(--uw); height: var(--uh); background: url(img/nkf3c8/menu-ugol.png) no-repeat 0 0 / 100% 100%; }
+.tr-tl { top: 0; left: 0; }
+.tr-tr { top: 0; right: 0; transform: scaleX(-1); }
+.tr-bl { bottom: 0; left: 0; transform: scaleY(-1); }
+.tr-br { bottom: 0; right: 0; transform: scale(-1, -1); }
+.tr-title { position: relative; margin: 0 auto; max-width: 11em; font-family: var(--serif); font-weight: 600; font-size: 27px; line-height: 1.08; text-transform: uppercase; letter-spacing: .02em; font-variant-numeric: lining-nums; color: #1F1A19; }
+.tr-price { position: relative; margin: 14px 0 0; padding-top: 12px; font-family: var(--serif); font-weight: 600; font-size: 22px; line-height: 1.2; font-variant-numeric: lining-nums; }
+.tr-price::before { content: ''; position: absolute; top: 0; left: 50%; width: 150px; margin-left: -75px; height: 1px; background: linear-gradient(90deg, transparent, #54494A 12%, #54494A 88%, transparent); }
+.tr-price::after { content: ''; position: absolute; top: -2px; left: 50%; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: #54494A; }
+.tr-serv { display: inline-block; margin: 8px 0 0; padding: 1px 10px 2px; border: 1px solid #9A8E8A; border-radius: 6px; font-size: 14px; line-height: 1.45; color: #5F5452; }
+.tr-group { margin: 20px 0 6px; font-family: var(--serif); font-weight: 600; font-size: 17px; line-height: 1.2; text-transform: uppercase; letter-spacing: .05em; color: #1F1A19; }
+.tr-frame ul { list-style: none; margin: 0; padding: 0; }
+.tr-frame li { padding: 1px 0; font-family: var(--serif); font-weight: 600; font-size: 19px; line-height: 1.22; }
+.tr-note { display: block; margin-top: 1px; font-family: var(--sans, inherit); font-weight: 400; font-size: 13px; line-height: 1.35; color: #5F5452; }
+.tr-dots { display: none; }
+@media (max-width: 1100px) { .tr-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px) {
+  .tr-row { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -20px; padding: 0 20px 4px; scroll-padding: 0 20px; scrollbar-width: none; }
+  .tr-row::-webkit-scrollbar { display: none; }
+  .tr-card { flex: 0 0 90%; scroll-snap-align: start; }
+  .tr-frame { --uw: 70px; --uh: 81px; padding: 34px 14px calc(var(--uh) + 4px); }
+  .tr-title { font-size: 24px; }
+  .tr-price { margin-top: 10px; font-size: 21px; }
+  .tr-group { margin: 16px 0 4px; font-size: 16px; }
+  .tr-frame li { font-size: 18px; line-height: 1.2; }
+  .tr-note { font-size: 12.5px; }
+  .tr-dots { display: flex; justify-content: center; gap: 8px; margin-top: 14px; }
+  .tr-dots span { width: 7px; height: 7px; border-radius: 50%; background: rgba(53, 80, 63, .25); transition: background .2s; }
+  .tr-dots span.on { background: #35503F; }
+}
+@media (prefers-reduced-motion: reduce) { .tr-dots span { transition: none; } }
+
 /* Телефон: зал с колонной и диванами внизу кадра, а не потолок */
 @media (max-width: 760px) { .cine-photo { object-position: 36% 88% !important; } }
 </style>
@@ -461,46 +502,98 @@
       </li>
     </ol>
   </div>
-  <div class="wrap split" id="pominki-menu">
-    <div class="sec-head">
-      <h3 class="gallery-title" style="margin-top:8px">Поминальное меню</h3>
-      <p>Цена указана на&nbsp;человека, обслуживание&nbsp;— 10&nbsp;%.</p>
+  <div class="wrap" id="pominki-menu">
+    <div class="tr-head">
+      <h3 class="tr-menu-title">Поминальное меню</h3>
+      <a class="btn btn-gold" href="https://wa.me/79154824399">Заказать обед в WhatsApp</a>
     </div>
-    <div class="cta-cell"><a class="btn btn-gold" href="https://wa.me/79154824399">Заказать обед в WhatsApp</a></div>
-    <div class="menu">
-      <div class="menu-base">
-        <h3>В каждой трапезе</h3>
-        <p class="menu-group">Закуски</p>
-        <ul>
-          <li>Кутья поминальная, хлебная корзина</li>
-          <li>Домашние блины с&nbsp;мёдом</li>
-          <li>Нарезка из&nbsp;сезонных овощей</li>
-          <li>Мясное ассорти</li>
-          <li>Салат «Оливье»</li>
-          <li>Салат «Фирменный консенсус» <span class="menu-note">филе отварного цыплёнка, свежие огурцы, зёрна граната, чернослив, грецкие орехи, сметана, майонез</span></li>
-        </ul>
-        <p class="menu-group">Горячее</p>
-        <ul>
-          <li>Куриное филе, приготовленное на&nbsp;углях</li>
-          <li>Люля-кебаб из&nbsp;телятины на&nbsp;углях</li>
-          <li>Картофель по-деревенски</li>
-          <li>Красный соус собственного приготовления</li>
-        </ul>
-        <p class="menu-group">Напитки</p>
-        <ul>
-          <li>Домашний компот из&nbsp;сухофруктов</li>
-          <li>Минеральная вода с&nbsp;газом и&nbsp;без газа</li>
-        </ul>
-      </div>
-      <dl class="prices menu-prices">
-        <div class="price-row"><dt>Трапеза 1</dt><dd>1&nbsp;800&nbsp;₽</dd><dd class="menu-add">Всё из&nbsp;списка «В&nbsp;каждой трапезе»</dd></div>
-        <div class="price-row"><dt>Трапеза 2</dt><dd>2&nbsp;100&nbsp;₽</dd><dd class="menu-add">+ нарезка из&nbsp;слабосолёной сёмги</dd></div>
-        <div class="price-row"><dt>Трапеза 3</dt><dd>2&nbsp;500&nbsp;₽</dd><dd class="menu-add">+ нарезка из&nbsp;сёмги, салат «Языковый» (говяжий язык, солёные огурцы, яйца, соус)</dd></div>
-        <div class="price-row"><dt>Трапеза 4</dt><dd>3&nbsp;000&nbsp;₽</dd><dd class="menu-add">+ нарезка из&nbsp;сёмги, салат «Языковый», шашлык из&nbsp;свинины (шейка)</dd></div>
-        <div class="price-row"><dt>Трапеза 5</dt><dd>3&nbsp;500&nbsp;₽</dd><dd class="menu-add">+ нарезка из&nbsp;сёмги, салат «Языковый», шашлык из&nbsp;свинины, хачапури по-мегрельски</dd></div>
-        <div class="price-row"><dt>Трапеза 6</dt><dd>4&nbsp;000&nbsp;₽</dd><dd class="menu-add">+ нарезка из&nbsp;сёмги, салат «Языковый», шашлык из&nbsp;свинины, сёмга на&nbsp;углях</dd></div>
-      </dl>
+    <div class="tr-row" tabindex="0" aria-label="Шесть поминальных трапез — листайте">
+      <article class="tr-card" id="trapeza-1" aria-label="Поминальная трапеза 1, 1 800 рублей на персону">
+        <div class="tr-frame">
+          <span class="tr-ugol tr-tl" aria-hidden="true"></span><span class="tr-ugol tr-tr" aria-hidden="true"></span><span class="tr-ugol tr-bl" aria-hidden="true"></span><span class="tr-ugol tr-br" aria-hidden="true"></span>
+          <h4 class="tr-title">Поминальная трапеза 1</h4>
+          <p class="tr-price">1&nbsp;800&nbsp;₽ на&nbsp;персону</p>
+          <p class="tr-serv">обслуживание 10&nbsp;%</p>
+          <p class="tr-group">Закусочные блюда</p>
+          <ul><li>Кутья поминальная, хлебная корзина</li><li>Домашние блины с&nbsp;мёдом</li><li>Нарезка из&nbsp;сезонных овощей</li><li>Мясное ассорти</li><li>Салат «Оливье»</li><li>Салат «Фирменный консенсус» <span class="tr-note">филе отварного цыплёнка, свежие огурцы, зёрна граната, чернослив, грецкие орехи, сметана, майонез</span></li></ul>
+          <p class="tr-group">Горячие блюда</p>
+          <ul><li>Куриное филе, приготовленное на&nbsp;углях</li><li>Люля-кебаб из&nbsp;телятины на&nbsp;углях</li><li>Картофель по-деревенски</li><li>Красный соус собственного приготовления</li></ul>
+          <p class="tr-group">Прохладительные напитки</p>
+          <ul><li>Домашний компот из&nbsp;сухофруктов</li><li>Минеральная вода с&nbsp;газом / без газа</li></ul>
+        </div>
+      </article>
+      <article class="tr-card" id="trapeza-2" aria-label="Поминальная трапеза 2, 2 100 рублей на персону">
+        <div class="tr-frame">
+          <span class="tr-ugol tr-tl" aria-hidden="true"></span><span class="tr-ugol tr-tr" aria-hidden="true"></span><span class="tr-ugol tr-bl" aria-hidden="true"></span><span class="tr-ugol tr-br" aria-hidden="true"></span>
+          <h4 class="tr-title">Поминальная трапеза 2</h4>
+          <p class="tr-price">2&nbsp;100&nbsp;₽ на&nbsp;персону</p>
+          <p class="tr-serv">обслуживание 10&nbsp;%</p>
+          <p class="tr-group">Закусочные блюда</p>
+          <ul><li>Кутья поминальная, хлебная корзина</li><li>Домашние блины с&nbsp;мёдом</li><li>Нарезка из&nbsp;сезонных овощей</li><li>Мясное ассорти</li><li>Нарезка из&nbsp;слабосолёной сёмги</li><li>Салат «Оливье»</li><li>Салат «Фирменный консенсус» <span class="tr-note">филе отварного цыплёнка, свежие огурцы, зёрна граната, чернослив, грецкие орехи, сметана, майонез</span></li></ul>
+          <p class="tr-group">Горячие блюда</p>
+          <ul><li>Куриное филе, приготовленное на&nbsp;углях</li><li>Люля-кебаб из&nbsp;телятины на&nbsp;углях</li><li>Картофель по-деревенски</li><li>Красный соус собственного приготовления</li></ul>
+          <p class="tr-group">Прохладительные напитки</p>
+          <ul><li>Домашний компот из&nbsp;сухофруктов</li><li>Минеральная вода с&nbsp;газом / без газа</li></ul>
+        </div>
+      </article>
+      <article class="tr-card" id="trapeza-3" aria-label="Поминальная трапеза 3, 2 500 рублей на персону">
+        <div class="tr-frame">
+          <span class="tr-ugol tr-tl" aria-hidden="true"></span><span class="tr-ugol tr-tr" aria-hidden="true"></span><span class="tr-ugol tr-bl" aria-hidden="true"></span><span class="tr-ugol tr-br" aria-hidden="true"></span>
+          <h4 class="tr-title">Поминальная трапеза 3</h4>
+          <p class="tr-price">2&nbsp;500&nbsp;₽ на&nbsp;персону</p>
+          <p class="tr-serv">обслуживание 10&nbsp;%</p>
+          <p class="tr-group">Закусочные блюда</p>
+          <ul><li>Кутья поминальная, хлебная корзина</li><li>Домашние блины с&nbsp;мёдом</li><li>Нарезка из&nbsp;сезонных овощей</li><li>Мясное ассорти</li><li>Нарезка из&nbsp;слабосолёной сёмги</li><li>Салат «Оливье»</li><li>Салат «Фирменный консенсус» <span class="tr-note">филе отварного цыплёнка, свежие огурцы, зёрна граната, чернослив, грецкие орехи, сметана, майонез</span></li><li>Салат «Языковый» <span class="tr-note">язык говяжий отварной, солёные огурцы, яйца, соус</span></li></ul>
+          <p class="tr-group">Горячие блюда</p>
+          <ul><li>Куриное филе, приготовленное на&nbsp;углях</li><li>Люля-кебаб из&nbsp;телятины на&nbsp;углях</li><li>Картофель по-деревенски</li><li>Красный соус собственного приготовления</li></ul>
+          <p class="tr-group">Прохладительные напитки</p>
+          <ul><li>Домашний компот из&nbsp;сухофруктов</li><li>Минеральная вода с&nbsp;газом / без газа</li></ul>
+        </div>
+      </article>
+      <article class="tr-card" id="trapeza-4" aria-label="Поминальная трапеза 4, 3 000 рублей на персону">
+        <div class="tr-frame">
+          <span class="tr-ugol tr-tl" aria-hidden="true"></span><span class="tr-ugol tr-tr" aria-hidden="true"></span><span class="tr-ugol tr-bl" aria-hidden="true"></span><span class="tr-ugol tr-br" aria-hidden="true"></span>
+          <h4 class="tr-title">Поминальная трапеза 4</h4>
+          <p class="tr-price">3&nbsp;000&nbsp;₽ на&nbsp;персону</p>
+          <p class="tr-serv">обслуживание 10&nbsp;%</p>
+          <p class="tr-group">Закусочные блюда</p>
+          <ul><li>Кутья поминальная, хлебная корзина</li><li>Домашние блины с&nbsp;мёдом</li><li>Нарезка из&nbsp;сезонных овощей</li><li>Мясное ассорти</li><li>Нарезка из&nbsp;слабосолёной сёмги</li><li>Салат «Оливье»</li><li>Салат «Фирменный консенсус» <span class="tr-note">филе отварного цыплёнка, свежие огурцы, зёрна граната, чернослив, грецкие орехи, сметана, майонез</span></li><li>Салат «Языковый» <span class="tr-note">язык говяжий отварной, солёные огурцы, яйца, соус</span></li></ul>
+          <p class="tr-group">Горячие блюда</p>
+          <ul><li>Шашлык из свинины (шейка)</li><li>Куриное филе, приготовленное на&nbsp;углях</li><li>Люля-кебаб из&nbsp;телятины на&nbsp;углях</li><li>Картофель по-деревенски</li><li>Красный соус собственного приготовления</li></ul>
+          <p class="tr-group">Прохладительные напитки</p>
+          <ul><li>Домашний компот из&nbsp;сухофруктов</li><li>Минеральная вода с&nbsp;газом / без газа</li></ul>
+        </div>
+      </article>
+      <article class="tr-card" id="trapeza-5" aria-label="Поминальная трапеза 5, 3 500 рублей на персону">
+        <div class="tr-frame">
+          <span class="tr-ugol tr-tl" aria-hidden="true"></span><span class="tr-ugol tr-tr" aria-hidden="true"></span><span class="tr-ugol tr-bl" aria-hidden="true"></span><span class="tr-ugol tr-br" aria-hidden="true"></span>
+          <h4 class="tr-title">Поминальная трапеза 5</h4>
+          <p class="tr-price">3&nbsp;500&nbsp;₽ на&nbsp;персону</p>
+          <p class="tr-serv">обслуживание 10&nbsp;%</p>
+          <p class="tr-group">Закусочные блюда</p>
+          <ul><li>Кутья поминальная, хлебная корзина</li><li>Домашние блины с&nbsp;мёдом</li><li>Нарезка из&nbsp;сезонных овощей</li><li>Мясное ассорти</li><li>Нарезка из&nbsp;слабосолёной сёмги</li><li>Салат «Оливье»</li><li>Салат «Фирменный консенсус» <span class="tr-note">филе отварного цыплёнка, свежие огурцы, зёрна граната, чернослив, грецкие орехи, сметана, майонез</span></li><li>Салат «Языковый» <span class="tr-note">язык говяжий отварной, солёные огурцы, яйца, соус</span></li></ul>
+          <p class="tr-group">Горячие блюда</p>
+          <ul><li>Хачапури по-мегрельски</li><li>Шашлык из свинины (шейка)</li><li>Куриное филе, приготовленное на&nbsp;углях</li><li>Люля-кебаб из&nbsp;телятины на&nbsp;углях</li><li>Картофель по-деревенски</li><li>Красный соус собственного приготовления</li></ul>
+          <p class="tr-group">Прохладительные напитки</p>
+          <ul><li>Домашний компот из&nbsp;сухофруктов</li><li>Минеральная вода с&nbsp;газом / без газа</li></ul>
+        </div>
+      </article>
+      <article class="tr-card" id="trapeza-6" aria-label="Поминальная трапеза 6, 4 000 рублей на персону">
+        <div class="tr-frame">
+          <span class="tr-ugol tr-tl" aria-hidden="true"></span><span class="tr-ugol tr-tr" aria-hidden="true"></span><span class="tr-ugol tr-bl" aria-hidden="true"></span><span class="tr-ugol tr-br" aria-hidden="true"></span>
+          <h4 class="tr-title">Поминальная трапеза 6</h4>
+          <p class="tr-price">4&nbsp;000&nbsp;₽ на&nbsp;персону</p>
+          <p class="tr-serv">обслуживание 10&nbsp;%</p>
+          <p class="tr-group">Закусочные блюда</p>
+          <ul><li>Кутья поминальная, хлебная корзина</li><li>Домашние блины с&nbsp;мёдом</li><li>Нарезка из&nbsp;сезонных овощей</li><li>Мясное ассорти</li><li>Нарезка из&nbsp;слабосолёной сёмги</li><li>Салат «Оливье»</li><li>Салат «Фирменный консенсус» <span class="tr-note">филе отварного цыплёнка, свежие огурцы, зёрна граната, чернослив, грецкие орехи, сметана, майонез</span></li><li>Салат «Языковый» <span class="tr-note">язык говяжий отварной, солёные огурцы, яйца, соус</span></li></ul>
+          <p class="tr-group">Горячие блюда</p>
+          <ul><li>Сёмга на&nbsp;углях</li><li>Шашлык из свинины (шейка)</li><li>Куриное филе, приготовленное на&nbsp;углях</li><li>Люля-кебаб из&nbsp;телятины на&nbsp;углях</li><li>Картофель по-деревенски</li><li>Красный соус собственного приготовления</li></ul>
+          <p class="tr-group">Прохладительные напитки</p>
+          <ul><li>Домашний компот из&nbsp;сухофруктов</li><li>Минеральная вода с&nbsp;газом / без газа</li></ul>
+        </div>
+      </article>
     </div>
+    <div class="tr-dots" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
   </div>
 </section>
 
@@ -606,6 +699,18 @@
     });
   }, { rootMargin: '200px 0px', threshold: 0.25 });
   vids.forEach(function (v) { io.observe(v); });
+})();
+</script>
+<script>
+/* Точки под карточками трапез на телефоне: какая карточка сейчас видна */
+(function () {
+  var row = document.querySelector('.tr-row'); if (!row || !('IntersectionObserver' in window)) return;
+  var dots = document.querySelectorAll('.tr-dots span'), cards = row.querySelectorAll('.tr-card');
+  if (dots[0]) dots[0].className = 'on';
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (e.intersectionRatio > .6) { var i = Array.prototype.indexOf.call(cards, e.target); dots.forEach(function (d, k) { d.className = k === i ? 'on' : ''; }); } });
+  }, { root: row, threshold: [.6] });
+  cards.forEach(function (c) { io.observe(c); });
 })();
 </script>
 </body>
