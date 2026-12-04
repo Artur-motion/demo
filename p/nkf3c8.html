@@ -120,15 +120,17 @@
 .tr-dots { display: none; }
 @media (max-width: 1100px) { .tr-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 760px) {
-  .tr-row { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -20px; padding: 0 20px 4px; scroll-padding: 0 20px; scrollbar-width: none; }
+  /* телефон: карточка на всю ширину текста страницы и по центру (Артур 04.12: «ближе к левому боку», «нижние кнопки закрывают часть меню»); справа виден край следующей */
+  .tr-row { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 calc(-1 * var(--gutter)); padding: 0 var(--gutter) 4px; scroll-padding: 0 var(--gutter); scrollbar-width: none; }
   .tr-row::-webkit-scrollbar { display: none; }
-  .tr-card { flex: 0 0 90%; scroll-snap-align: start; }
-  .tr-frame { --uw: 70px; --uh: 81px; padding: 34px 14px calc(var(--uh) + 4px); }
-  .tr-title { font-size: 24px; }
-  .tr-price { margin-top: 10px; font-size: 21px; }
-  .tr-group { margin: 16px 0 4px; font-size: 16px; }
-  .tr-frame li { font-size: 18px; line-height: 1.2; }
-  .tr-note { font-size: 12.5px; }
+  .tr-card { flex: 0 0 100%; scroll-snap-align: center; padding: 8px; }
+  .tr-frame { --uw: 52px; --uh: 60px; padding: 24px 12px 34px; }
+  .tr-title { font-size: 22px; max-width: none; padding: 0 22px; }
+  .tr-price { margin-top: 8px; padding-top: 10px; font-size: 20px; }
+  .tr-serv { margin-top: 6px; }
+  .tr-group { margin: 12px 0 3px; font-size: 15.5px; }
+  .tr-frame li { font-size: 17.5px; line-height: 1.16; }
+  .tr-note { font-size: 12.5px; line-height: 1.28; }
   .tr-dots { display: flex; justify-content: center; gap: 8px; margin-top: 14px; }
   .tr-dots span { width: 7px; height: 7px; border-radius: 50%; background: rgba(53, 80, 63, .25); transition: background .2s; }
   .tr-dots span.on { background: #35503F; }
